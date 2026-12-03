@@ -14,66 +14,198 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'clave_secreta_censo_staff_2026';
 
-// Catálogos oficiales ordenados de menor a mayor jerarquía
-const RANKS = [
-  'Moderador en pruebas',
-  'Moderador',
-  'Moderador avanzado',
-  'Moderador experto',
-  'Administrador junior',
-  'Administrador',
-  'Administrador superior'
+// Catálogo oficial de rangos (ordenados de menor a mayor jerarquía)
+const RANKS_META = [
+  {
+    level: 1,
+    name: 'Moderador En Pruebas',
+    emoji: '📕',
+    weeksToPromote: 2,
+    nextRank: 'Moderador',
+    color: '#fca5a5',
+    border: '#dc2626',
+    bg: 'rgba(220, 38, 38, 0.16)'
+  },
+  {
+    level: 2,
+    name: 'Moderador',
+    emoji: '📗',
+    weeksToPromote: 2,
+    nextRank: 'Moderador Avanzado',
+    color: '#86efac',
+    border: '#22c55e',
+    bg: 'rgba(34, 197, 94, 0.16)'
+  },
+  {
+    level: 3,
+    name: 'Moderador Avanzado',
+    emoji: '🔰',
+    weeksToPromote: 2,
+    nextRank: 'Moderador Experto',
+    color: '#bef264',
+    border: '#84cc16',
+    bg: 'rgba(132, 204, 22, 0.16)'
+  },
+  {
+    level: 4,
+    name: 'Moderador Experto',
+    emoji: '📘',
+    weeksToPromote: 4,
+    nextRank: 'Administrador Junior',
+    color: '#7dd3fc',
+    border: '#38bdf8',
+    bg: 'rgba(56, 189, 248, 0.16)'
+  },
+  {
+    level: 5,
+    name: 'Administrador Junior',
+    emoji: '🎓',
+    weeksToPromote: 4,
+    nextRank: 'Administrador',
+    color: '#fdba74',
+    border: '#f97316',
+    bg: 'rgba(249, 115, 22, 0.16)'
+  },
+  {
+    level: 6,
+    name: 'Administrador',
+    emoji: '💎',
+    weeksToPromote: 6,
+    nextRank: 'Administrador Superior',
+    color: '#38bdf8',
+    border: '#0ea5e9',
+    bg: 'rgba(14, 165, 233, 0.18)'
+  },
+  {
+    level: 7,
+    name: 'Administrador Superior',
+    emoji: '✨',
+    weeksToPromote: 0,
+    nextRank: null,
+    color: '#fde047',
+    border: '#eab308',
+    bg: 'rgba(234, 179, 8, 0.18)'
+  }
 ];
 
-const ENCARGADO_OPTIONS = [
-  'Ninguno',
-  'Encargado de ilegales',
-  'Encargado de legales',
-  'Encargado de EMS',
-  'Encargado de Negocios',
-  'Encargado de Eventos',
-  'Encargado de Seguridad',
-  'Encargado de Orientaciones'
+const ENCARGADO_META = [
+  { name: 'Encargado de Ilegales', emoji: '🎩', color: '#fda4af', border: '#e11d48', bg: 'rgba(225, 29, 72, 0.15)' },
+  { name: 'Encargado de Legales', emoji: '🚓', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)' },
+  { name: 'Encargado de EMS', emoji: '🚑', color: '#f9a8d4', border: '#ec4899', bg: 'rgba(236, 72, 153, 0.15)' },
+  { name: 'Encargado de Negocios', emoji: '💼', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
+  { name: 'Encargado de Eventos', emoji: '🎉', color: '#d8b4fe', border: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)' },
+  { name: 'Encargado de Seguridad', emoji: '🛡️', color: '#67e8f9', border: '#06b6d4', bg: 'rgba(6, 182, 212, 0.15)' },
+  { name: 'Encargado de Orientaciones', emoji: '🧭', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' }
 ];
 
-const PRINCIPAL_OPTIONS = [
-  'Ninguno',
-  'Principal de Ilegales',
-  'Principal de legales',
-  'Principal de Negocio',
-  'Principal de EMS',
-  'Principal de Eventos',
-  'Principal de Seguridad',
-  'Principal de Orientación'
+const PRINCIPAL_META = [
+  { name: 'Principal de Ilegales', emoji: '🎩', color: '#fecdd3', border: '#be123c', bg: 'rgba(190, 18, 60, 0.24)' },
+  { name: 'Principal de Legales', emoji: '🚓', color: '#bfdbfe', border: '#2563eb', bg: 'rgba(37, 99, 235, 0.24)' },
+  { name: 'Principal de EMS', emoji: '🚑', color: '#fbcfe8', border: '#db2777', bg: 'rgba(219, 39, 119, 0.24)' },
+  { name: 'Principal de Negocio', emoji: '💼', color: '#fde68a', border: '#d97706', bg: 'rgba(217, 119, 6, 0.24)' },
+  { name: 'Principal de Eventos', emoji: '🎉', color: '#e9d5ff', border: '#9333ea', bg: 'rgba(147, 51, 234, 0.24)' },
+  { name: 'Principal de Seguridad', emoji: '🛡️', color: '#a5f3fc', border: '#0891b2', bg: 'rgba(8, 145, 178, 0.24)' },
+  { name: 'Principal de Orientación', emoji: '🧭', color: '#a7f3d0', border: '#059669', bg: 'rgba(5, 150, 105, 0.24)' }
 ];
 
-const SUBRANGOS_OPTIONS = [
-  'Dar item',
-  'Encargado de tebex',
-  'Gestión de CK',
-  'Gestión de baneos',
-  'Entrevistador de Staff'
+const SUBRANGOS_META = [
+  { name: 'Dar item', emoji: '🎁', color: '#f0abfc', border: '#c026d3', bg: 'rgba(192, 38, 211, 0.14)' },
+  { name: 'Encargado de Tebex', emoji: '🛒', color: '#fcd34d', border: '#ca8a04', bg: 'rgba(202, 138, 4, 0.14)' },
+  { name: 'Gestión de CK', emoji: '💀', color: '#fca5a5', border: '#b91c1c', bg: 'rgba(185, 28, 28, 0.16)' },
+  { name: 'Gestión de Baneos', emoji: '🔨', color: '#fdba74', border: '#ea580c', bg: 'rgba(234, 88, 12, 0.15)' },
+  { name: 'Entrevistador de Staff', emoji: '🎙️', color: '#7dd3fc', border: '#0284c7', bg: 'rgba(2, 132, 199, 0.15)' }
 ];
 
-const STATUS_OPTIONS = [
-  'Operativo',
-  'Ausencia',
-  'Bajo Rendimiento',
-  'Inactivo'
+const STATUS_META = [
+  { name: 'Operativo', emoji: '🟢', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' },
+  { name: 'Ausencia', emoji: '🟡', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
+  { name: 'Bajo Rendimiento', emoji: '🟠', color: '#fdba74', border: '#f97316', bg: 'rgba(249, 115, 22, 0.15)' },
+  { name: 'Inactivo', emoji: '🔴', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)' }
 ];
+
+const FEEDBACK_TYPES = [
+  { name: 'Positivo', emoji: '🌟', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' },
+  { name: 'Neutral', emoji: '📝', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)' },
+  { name: 'Llamado de Atención', emoji: '⚠️', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
+  { name: 'Falta Grave', emoji: '🚨', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)' },
+  { name: 'Ascenso', emoji: '🚀', color: '#d8b4fe', border: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)' }
+];
+
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function findRankMeta(rankName) {
+  const lower = String(rankName || '').trim().toLowerCase();
+  return RANKS_META.find((r) => r.name.toLowerCase() === lower) || null;
+}
+
+function normalizeMultiList(raw, validMetaList) {
+  let items = [];
+  if (Array.isArray(raw)) {
+    items = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) items = parsed;
+      } catch {
+        items = [];
+      }
+    } else if (trimmed && trimmed.toLowerCase() !== 'ninguno') {
+      items = [trimmed];
+    }
+  }
+
+  const normalized = [];
+  for (const item of items) {
+    const low = String(item || '').trim().toLowerCase();
+    const match = validMetaList.find((m) => m.name.toLowerCase() === low);
+    if (match && !normalized.includes(match.name)) {
+      normalized.push(match.name);
+    }
+  }
+  return normalized;
+}
+
+function formatStaffRow(row) {
+  const rankMeta = findRankMeta(row.rank) || RANKS_META[0];
+  const fallbackDate = row.created_at ? String(row.created_at).slice(0, 10) : todayISO();
+
+  return {
+    id: Number(row.id),
+    name: row.name,
+    discord_id: row.discord_id,
+    rank: rankMeta.name,
+    rank_level: rankMeta.level,
+    encargado_de: normalizeMultiList(row.encargado_de, ENCARGADO_META),
+    principal_de: normalizeMultiList(row.principal_de, PRINCIPAL_META),
+    subrangos: normalizeMultiList(row.subrangos, SUBRANGOS_META),
+    status: STATUS_META.some((s) => s.name === row.status) ? row.status : 'Operativo',
+    joined_at: row.joined_at && String(row.joined_at).trim() ? String(row.joined_at).slice(0, 10) : fallbackDate,
+    rank_obtained_at:
+      row.rank_obtained_at && String(row.rank_obtained_at).trim()
+        ? String(row.rank_obtained_at).slice(0, 10)
+        : fallbackDate,
+    notes: row.notes || '',
+    updated_by: row.updated_by || '',
+    feedback_count: Number(row.feedback_count || 0),
+    created_at: row.created_at,
+    updated_at: row.updated_at
+  };
+}
 
 app.use(express.json());
 
-// Servir solo index.html y logo.png sin exponer server.js ni database.js
+// Servir solo index.html y logo.png
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get('/logo.png', (req, res) => {
   const logoPath = path.join(__dirname, 'logo.png');
-  if (fs.existsSync(logoPath)) {
-    return res.sendFile(logoPath);
-  }
+  if (fs.existsSync(logoPath)) return res.sendFile(logoPath);
   return res.status(404).end();
 });
 
@@ -127,41 +259,18 @@ function requireOwner(req, res, next) {
   next();
 }
 
-function formatStaffRow(row) {
-  let subrangos = [];
-  try {
-    subrangos = JSON.parse(row.subrangos || '[]');
-  } catch {
-    subrangos = [];
-  }
-  return {
-    id: Number(row.id),
-    name: row.name,
-    discord_id: row.discord_id,
-    rank: row.rank,
-    rank_level: Number(row.rank_level),
-    encargado_de: row.encargado_de,
-    principal_de: row.principal_de,
-    subrangos,
-    status: row.status,
-    notes: row.notes || '',
-    updated_by: row.updated_by || '',
-    created_at: row.created_at,
-    updated_at: row.updated_at
-  };
-}
-
 // ========================
-// AUTENTICACIÓN Y CONFIG
+// CONFIG & AUTENTICACIÓN
 // ========================
 
 app.get('/api/config', (req, res) => {
   res.json({
-    ranks: RANKS,
-    encargadoOptions: ENCARGADO_OPTIONS,
-    principalOptions: PRINCIPAL_OPTIONS,
-    subrangosOptions: SUBRANGOS_OPTIONS,
-    statusOptions: STATUS_OPTIONS
+    ranksMeta: RANKS_META,
+    encargadoMeta: ENCARGADO_META,
+    principalMeta: PRINCIPAL_META,
+    subrangosMeta: SUBRANGOS_META,
+    statusMeta: STATUS_META,
+    feedbackTypes: FEEDBACK_TYPES
   });
 });
 
@@ -267,9 +376,12 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
 
 app.get('/api/staff', requireAuth, requireApproved, async (req, res) => {
   try {
-    const result = await db.execute(
-      'SELECT * FROM staff ORDER BY rank_level ASC, name ASC'
-    );
+    const result = await db.execute(`
+      SELECT s.*,
+        (SELECT COUNT(*) FROM staff_feedbacks f WHERE f.staff_id = s.id) AS feedback_count
+      FROM staff s
+      ORDER BY s.rank_level ASC, s.name ASC
+    `);
     res.json(result.rows.map(formatStaffRow));
   } catch (err) {
     console.error('Error al obtener staff:', err);
@@ -281,21 +393,16 @@ app.post('/api/staff', requireAuth, requireAdmin, async (req, res) => {
   try {
     const name = (req.body.name || '').trim();
     const discord_id = (req.body.discord_id || '').trim();
-    const rank = req.body.rank;
-    const encargado_de = ENCARGADO_OPTIONS.includes(req.body.encargado_de)
-      ? req.body.encargado_de
-      : 'Ninguno';
-    const principal_de = PRINCIPAL_OPTIONS.includes(req.body.principal_de)
-      ? req.body.principal_de
-      : 'Ninguno';
-    const subrangos = Array.isArray(req.body.subrangos)
-      ? req.body.subrangos.filter((s) => SUBRANGOS_OPTIONS.includes(s))
-      : [];
-    const status = STATUS_OPTIONS.includes(req.body.status) ? req.body.status : 'Operativo';
+    const rankMeta = findRankMeta(req.body.rank);
+    const encargado_de = normalizeMultiList(req.body.encargado_de, ENCARGADO_META);
+    const principal_de = normalizeMultiList(req.body.principal_de, PRINCIPAL_META);
+    const subrangos = normalizeMultiList(req.body.subrangos, SUBRANGOS_META);
+    const status = STATUS_META.some((s) => s.name === req.body.status) ? req.body.status : 'Operativo';
+    const joined_at = (req.body.joined_at || '').trim() || todayISO();
+    const rank_obtained_at = (req.body.rank_obtained_at || '').trim() || joined_at;
     const notes = (req.body.notes || '').trim();
 
-    const rankIndex = RANKS.indexOf(rank);
-    if (!name || !discord_id || rankIndex === -1) {
+    if (!name || !discord_id || !rankMeta) {
       return res.status(400).json({ error: 'Nombre, ID de Discord y rango válido son obligatorios.' });
     }
 
@@ -309,17 +416,19 @@ app.post('/api/staff', requireAuth, requireAdmin, async (req, res) => {
 
     const insertRes = await db.execute({
       sql: `INSERT INTO staff
-            (name, discord_id, rank, rank_level, encargado_de, principal_de, subrangos, status, notes, updated_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (name, discord_id, rank, rank_level, encargado_de, principal_de, subrangos, status, joined_at, rank_obtained_at, notes, updated_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         name,
         discord_id,
-        rank,
-        rankIndex + 1,
-        encargado_de,
-        principal_de,
+        rankMeta.name,
+        rankMeta.level,
+        JSON.stringify(encargado_de),
+        JSON.stringify(principal_de),
         JSON.stringify(subrangos),
         status,
+        joined_at,
+        rank_obtained_at,
         notes,
         req.user.name
       ]
@@ -338,21 +447,16 @@ app.put('/api/staff/:id', requireAuth, requireAdmin, async (req, res) => {
     const id = Number(req.params.id);
     const name = (req.body.name || '').trim();
     const discord_id = (req.body.discord_id || '').trim();
-    const rank = req.body.rank;
-    const encargado_de = ENCARGADO_OPTIONS.includes(req.body.encargado_de)
-      ? req.body.encargado_de
-      : 'Ninguno';
-    const principal_de = PRINCIPAL_OPTIONS.includes(req.body.principal_de)
-      ? req.body.principal_de
-      : 'Ninguno';
-    const subrangos = Array.isArray(req.body.subrangos)
-      ? req.body.subrangos.filter((s) => SUBRANGOS_OPTIONS.includes(s))
-      : [];
-    const status = STATUS_OPTIONS.includes(req.body.status) ? req.body.status : 'Operativo';
+    const rankMeta = findRankMeta(req.body.rank);
+    const encargado_de = normalizeMultiList(req.body.encargado_de, ENCARGADO_META);
+    const principal_de = normalizeMultiList(req.body.principal_de, PRINCIPAL_META);
+    const subrangos = normalizeMultiList(req.body.subrangos, SUBRANGOS_META);
+    const status = STATUS_META.some((s) => s.name === req.body.status) ? req.body.status : 'Operativo';
+    const joined_at = (req.body.joined_at || '').trim() || todayISO();
+    const rank_obtained_at = (req.body.rank_obtained_at || '').trim() || todayISO();
     const notes = (req.body.notes || '').trim();
 
-    const rankIndex = RANKS.indexOf(rank);
-    if (!name || !discord_id || rankIndex === -1) {
+    if (!name || !discord_id || !rankMeta) {
       return res.status(400).json({ error: 'Datos inválidos para actualizar.' });
     }
 
@@ -368,17 +472,20 @@ app.put('/api/staff/:id', requireAuth, requireAdmin, async (req, res) => {
       sql: `UPDATE staff SET
             name = ?, discord_id = ?, rank = ?, rank_level = ?,
             encargado_de = ?, principal_de = ?, subrangos = ?,
-            status = ?, notes = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP
+            status = ?, joined_at = ?, rank_obtained_at = ?, notes = ?,
+            updated_by = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ?`,
       args: [
         name,
         discord_id,
-        rank,
-        rankIndex + 1,
-        encargado_de,
-        principal_de,
+        rankMeta.name,
+        rankMeta.level,
+        JSON.stringify(encargado_de),
+        JSON.stringify(principal_de),
         JSON.stringify(subrangos),
         status,
+        joined_at,
+        rank_obtained_at,
         notes,
         req.user.name,
         id
@@ -393,11 +500,51 @@ app.put('/api/staff/:id', requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+app.post('/api/staff/:id/promote', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const currentRes = await db.execute({ sql: 'SELECT * FROM staff WHERE id = ?', args: [id] });
+    if (currentRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Miembro no encontrado.' });
+    }
+
+    const member = formatStaffRow(currentRes.rows[0]);
+    const nextMeta = RANKS_META.find((r) => r.level === member.rank_level + 1);
+    if (!nextMeta) {
+      return res.status(400).json({ error: 'Ya posee el rango máximo.' });
+    }
+
+    const today = todayISO();
+    await db.execute({
+      sql: `UPDATE staff SET rank = ?, rank_level = ?, rank_obtained_at = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      args: [nextMeta.name, nextMeta.level, today, req.user.name, id]
+    });
+
+    await db.execute({
+      sql: `INSERT INTO staff_feedbacks (staff_id, author_name, author_discord_id, type, comment) VALUES (?, ?, ?, ?, ?)`,
+      args: [
+        id,
+        req.user.name,
+        req.user.discord_id,
+        'Ascenso',
+        `Ascendido de ${member.rank} a ${nextMeta.emoji} ${nextMeta.name}.`
+      ]
+    });
+
+    io.emit('staff:updated');
+    io.emit('feedback:updated', { staffId: id });
+    res.json({ message: `Ascendido a ${nextMeta.name}` });
+  } catch (err) {
+    console.error('Error al ascender staff:', err);
+    res.status(500).json({ error: 'No se pudo realizar el ascenso.' });
+  }
+});
+
 app.patch('/api/staff/:id/status', requireAuth, requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     const status = req.body.status;
-    if (!STATUS_OPTIONS.includes(status)) {
+    if (!STATUS_META.some((s) => s.name === status)) {
       return res.status(400).json({ error: 'Estado no válido.' });
     }
 
@@ -417,16 +564,91 @@ app.patch('/api/staff/:id/status', requireAuth, requireAdmin, async (req, res) =
 app.delete('/api/staff/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
-    await db.execute({
-      sql: 'DELETE FROM staff WHERE id = ?',
-      args: [id]
-    });
+    await db.execute({ sql: 'DELETE FROM staff_feedbacks WHERE staff_id = ?', args: [id] });
+    await db.execute({ sql: 'DELETE FROM staff WHERE id = ?', args: [id] });
 
     io.emit('staff:updated');
     res.json({ message: 'Miembro eliminado del censo.' });
   } catch (err) {
     console.error('Error al eliminar staff:', err);
     res.status(500).json({ error: 'Error al eliminar registro.' });
+  }
+});
+
+// ========================
+// FEEDBACKS POR STAFF
+// ========================
+
+app.get('/api/staff/:id/feedbacks', requireAuth, requireApproved, async (req, res) => {
+  try {
+    const staffId = Number(req.params.id);
+    const result = await db.execute({
+      sql: 'SELECT * FROM staff_feedbacks WHERE staff_id = ? ORDER BY created_at DESC, id DESC',
+      args: [staffId]
+    });
+
+    res.json(
+      result.rows.map((f) => ({
+        id: Number(f.id),
+        staff_id: Number(f.staff_id),
+        author_name: f.author_name,
+        author_discord_id: f.author_discord_id,
+        type: f.type,
+        comment: f.comment,
+        created_at: f.created_at
+      }))
+    );
+  } catch (err) {
+    console.error('Error al cargar feedbacks:', err);
+    res.status(500).json({ error: 'No se pudieron cargar los feedbacks.' });
+  }
+});
+
+app.post('/api/staff/:id/feedbacks', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const staffId = Number(req.params.id);
+    const type = FEEDBACK_TYPES.some((t) => t.name === req.body.type) ? req.body.type : 'Positivo';
+    const comment = (req.body.comment || '').trim();
+
+    if (!comment) {
+      return res.status(400).json({ error: 'Escribe un comentario para el feedback.' });
+    }
+
+    await db.execute({
+      sql: 'INSERT INTO staff_feedbacks (staff_id, author_name, author_discord_id, type, comment) VALUES (?, ?, ?, ?, ?)',
+      args: [staffId, req.user.name, req.user.discord_id, type, comment]
+    });
+
+    io.emit('feedback:updated', { staffId });
+    io.emit('staff:updated');
+    res.status(201).json({ message: 'Feedback agregado.' });
+  } catch (err) {
+    console.error('Error al guardar feedback:', err);
+    res.status(500).json({ error: 'No se pudo guardar el feedback.' });
+  }
+});
+
+app.delete('/api/feedbacks/:feedbackId', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const feedbackId = Number(req.params.feedbackId);
+    const existing = await db.execute({
+      sql: 'SELECT staff_id FROM staff_feedbacks WHERE id = ?',
+      args: [feedbackId]
+    });
+
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: 'Feedback no encontrado.' });
+    }
+
+    const staffId = Number(existing.rows[0].staff_id);
+    await db.execute({ sql: 'DELETE FROM staff_feedbacks WHERE id = ?', args: [feedbackId] });
+
+    io.emit('feedback:updated', { staffId });
+    io.emit('staff:updated');
+    res.json({ message: 'Feedback eliminado.' });
+  } catch (err) {
+    console.error('Error al eliminar feedback:', err);
+    res.status(500).json({ error: 'No se pudo eliminar el feedback.' });
   }
 });
 

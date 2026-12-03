@@ -3,40 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Censo General de Staff</title>
+  <title>Origen RP · Censo General de Staff</title>
   <link rel="icon" type="image/png" href="/logo.png" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131823;
-      --surface-2: #1b2232;
-      --border: #273046;
-      --text: #eef2ff;
+      --bg: #07090e;
+      --surface: rgba(17, 22, 34, 0.92);
+      --surface-solid: #111622;
+      --surface-2: #192133;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
+      --accent: #e11d48;
+      --accent-2: #38bdf8;
       --green: #10b981;
       --yellow: #f59e0b;
       --orange: #f97316;
       --red: #ef4444;
-      --purple: #a855f7;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.14), transparent 42%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
 
     .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
     .text-center { text-align: center; }
 
     /* AUTH & PENDING */
@@ -50,21 +54,23 @@
 
     .auth-card {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
     }
 
     .auth-header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .auth-header h1 {
-      font-size: 1.45rem;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
       margin-bottom: 6px;
     }
 
@@ -74,61 +80,67 @@
     }
 
     .logo-img-lg {
-      width: 68px;
-      height: 68px;
-      object-fit: contain;
-      border-radius: 14px;
-      margin: 0 auto 12px;
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 18px;
+      margin: 0 auto 14px;
       display: block;
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      box-shadow: 0 0 24px rgba(225, 29, 72, 0.28);
     }
 
     .logo-img-sm {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(225, 29, 72, 0.45);
     }
 
     .logo-badge {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 12px;
-      border-radius: 14px;
-      background: rgba(99, 102, 241, 0.15);
-      border: 1px solid rgba(99, 102, 241, 0.4);
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(225, 29, 72, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.6rem;
+      font-size: 1.7rem;
     }
 
     .logo-badge.warning {
       background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: rgba(245, 158, 11, 0.45);
     }
 
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--bg);
+      background: rgba(7, 9, 14, 0.85);
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 12px;
       margin-bottom: 18px;
+      border: 1px solid var(--border);
     }
 
     .auth-tab {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px;
-      border-radius: 8px;
+      padding: 10px;
+      border-radius: 9px;
       cursor: pointer;
       font-weight: 600;
+      transition: 0.2s;
     }
 
     .auth-tab.active {
-      background: var(--surface-2);
-      color: var(--text);
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
     }
 
     .auth-note {
@@ -137,16 +149,16 @@
       color: var(--muted);
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 13px;
+      border-radius: 10px;
       line-height: 1.45;
     }
 
     .pending-info {
-      background: var(--bg);
+      background: rgba(7, 9, 14, 0.75);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 14px;
       margin: 18px 0;
       display: flex;
       flex-direction: column;
@@ -155,77 +167,113 @@
     }
 
     .pending-info span { color: var(--muted); }
-
-    .pending-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
+    .pending-actions { display: flex; gap: 10px; justify-content: center; }
 
     /* FORM CONTROLS */
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
 
     .form-group label {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #cbd5e1;
       font-weight: 600;
     }
 
     input, select, textarea {
-      background: var(--bg);
+      background: rgba(7, 9, 14, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
     }
 
     .error-msg {
       color: #fca5a5;
       background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 8px 10px;
-      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 9px 12px;
+      border-radius: 10px;
       font-size: 0.85rem;
       margin-bottom: 12px;
     }
 
     /* BUTTONS */
     .btn {
-      border: none;
+      border: 1px solid transparent;
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
-      transition: 0.15s;
+      font-size: 0.86rem;
+      transition: 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
+    .btn:hover { transform: translateY(-1px); }
     .btn-full { width: 100%; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { border-color: #475569; }
-    .btn-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .btn-warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-blue {
+      background: rgba(14, 165, 233, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-blue:hover { background: rgba(14, 165, 233, 0.28); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: rgba(148, 163, 184, 0.45); }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .btn-success:hover { background: rgba(16, 185, 129, 0.28); }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
 
     /* TOPBAR */
     .topbar {
-      background: var(--surface);
+      background: rgba(13, 17, 27, 0.88);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 12px 26px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -233,24 +281,26 @@
       gap: 14px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-icon { font-size: 1.6rem; }
-    .topbar-left h2 { font-size: 1.05rem; }
+    .topbar-left h2 {
+      font-size: 1.06rem;
+      letter-spacing: -0.01em;
+    }
 
     .live-indicator {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: #6ee7b7;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
     .dot {
@@ -258,6 +308,7 @@
       height: 7px;
       border-radius: 50%;
       background: var(--green);
+      box-shadow: 0 0 8px var(--green);
     }
 
     .nav-tabs {
@@ -270,27 +321,31 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 8px 15px;
+      border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      transition: 0.18s;
     }
 
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+
     .nav-btn.active {
-      background: rgba(99, 102, 241, 0.15);
-      color: #c7d2fe;
-      border-color: rgba(99, 102, 241, 0.4);
+      background: rgba(56, 189, 248, 0.13);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
     }
 
     .badge-count {
-      background: var(--red);
+      background: var(--accent);
       color: #fff;
       font-size: 0.72rem;
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 999px;
     }
 
@@ -304,29 +359,34 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
     }
 
     .role-tag {
-      font-size: 0.72rem;
-      padding: 3px 8px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
       border-radius: 999px;
       text-transform: uppercase;
       font-weight: 700;
-      background: rgba(168, 85, 247, 0.2);
-      color: #d8b4fe;
+      background: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.45);
     }
 
-    /* MAIN LAYOUT */
+    /* MAIN */
     .container {
-      max-width: 1400px;
+      max-width: 1480px;
       margin: 0 auto;
-      padding: 22px;
+      padding: 24px;
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -334,137 +394,237 @@
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .stat-label { color: var(--muted); font-size: 0.82rem; }
-    .stat-card strong { font-size: 1.6rem; }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.6), transparent);
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    .stat-card strong { font-size: 1.7rem; letter-spacing: -0.02em; }
     .stat-ok strong { color: var(--green); }
     .stat-warn strong { color: var(--yellow); }
     .stat-low strong { color: var(--orange); }
-    .stat-off strong { color: var(--red); }
+    .stat-promo strong { color: #38bdf8; }
 
     .toolbar {
       display: grid;
-      grid-template-columns: 2fr repeat(5, 1fr) auto;
+      grid-template-columns: 1.8fr repeat(5, 1fr) auto auto;
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1200px) {
       .toolbar {
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       }
     }
 
     .table-card, .form-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
 
     .card-header, .form-card-header {
-      padding: 18px 20px;
+      padding: 18px 22px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    .form-card form { padding: 20px; }
+    .form-card form { padding: 22px; }
 
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
 
-    .checkbox-grid {
+    /* SELECTORES MÚLTIPLES TIPO CHIPS CON COLOR */
+    .multi-picker {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .checkbox-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg);
+      gap: 9px;
+      background: rgba(7, 9, 14, 0.55);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .pick-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 600;
       cursor: pointer;
-      font-size: 0.88rem;
+      user-select: none;
+      transition: 0.16s;
     }
 
-    .checkbox-item input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
+    .pick-chip input { display: none; }
+
+    .pick-chip.selected {
+      color: var(--chip-color, #fff);
+      border-color: var(--chip-border, #38bdf8);
+      background: var(--chip-bg, rgba(56, 189, 248, 0.18));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
     }
 
+    /* TABLA */
     .table-responsive { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     th, td {
-      padding: 12px 14px;
+      padding: 14px 15px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
     th {
-      background: var(--surface-2);
+      background: rgba(25, 33, 51, 0.85);
       color: #cbd5e1;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       white-space: nowrap;
     }
 
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover td { background: rgba(56, 189, 248, 0.04); }
 
     .empty-cell {
       text-align: center;
       color: var(--muted);
-      padding: 30px;
+      padding: 36px;
     }
 
-    .discord-copy {
-      display: inline-block;
-      margin-top: 3px;
-      font-family: monospace;
-      font-size: 0.78rem;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.12);
-      padding: 2px 6px;
-      border-radius: 5px;
+    .staff-name-link {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
       cursor: pointer;
     }
 
-    .discord-copy:hover { background: rgba(59, 130, 246, 0.25); }
+    .staff-name-link:hover { color: #7dd3fc; text-decoration: underline; }
 
-    .pill {
+    .discord-copy {
       display: inline-block;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      white-space: nowrap;
+      margin-top: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.75rem;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
-    .rank-mod { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
-    .rank-admin { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
-    .rank-top { background: rgba(245, 158, 11, 0.22); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .discord-copy:hover { background: rgba(14, 165, 233, 0.26); }
+
+    .join-meta {
+      margin-top: 5px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* BADGES DE RANGO ESTILO DISCORD CON CONTORNO */
+    .discord-role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1.5px solid var(--r-border, #38bdf8);
+      background: var(--r-bg, rgba(56, 189, 248, 0.15));
+      color: var(--r-color, #e0f2fe);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.14);
+    }
+
+    .promo-box {
+      margin-top: 7px;
+      min-width: 175px;
+    }
+
+    .promo-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .promo-ready-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    }
+
+    .progress-fill.ready {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    /* CHIPS DE ÁREAS Y SUBRANGOS */
+    .chip-group-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
     .chip-list {
       display: flex;
@@ -472,32 +632,26 @@
       gap: 5px;
     }
 
-    .chip {
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 0.74rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 6px;
-      color: #cbd5e1;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--c-border, var(--border));
+      background: var(--c-bg, var(--surface-2));
+      color: var(--c-color, #e2e8f0);
+      white-space: nowrap;
     }
 
     .status-select {
-      padding: 5px 8px;
+      padding: 6px 10px;
       font-size: 0.8rem;
-      font-weight: 600;
-      border-radius: 8px;
-    }
-
-    .status-Operativo { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
-    .status-Ausencia { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-    .status-Bajo { color: #fdba74; border-color: rgba(249, 115, 22, 0.45); }
-    .status-Inactivo { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
-
-    .notes-cell {
-      max-width: 200px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      white-space: pre-wrap;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
     .action-group {
@@ -506,18 +660,119 @@
       flex-wrap: wrap;
     }
 
+    /* MODAL EXPEDIENTE Y FEEDBACKS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 11, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 80;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--surface-solid);
+      z-index: 2;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .dossier-box {
+      background: rgba(7, 9, 14, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .dossier-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      margin-bottom: 4px;
+    }
+
+    .feedback-form-box {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .feedback-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feedback-item {
+      background: rgba(7, 9, 14, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .feedback-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-comment {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 22px;
+      right: 22px;
       background: var(--surface-2);
-      border: 1px solid var(--primary);
+      border: 1px solid var(--accent-2);
       color: #fff;
       padding: 12px 18px;
-      border-radius: 10px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      z-index: 100;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      font-size: 0.86rem;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -526,10 +781,10 @@
   <section id="auth-screen" class="auth-wrapper">
     <div class="auth-card">
       <div class="auth-header">
-        <img src="/logo.png" alt="Logo" class="logo-img-lg" onerror="this.style.display='none'; document.getElementById('auth-fallback-logo').classList.remove('hidden');" />
+        <img src="/logo.png" alt="Origen RP" class="logo-img-lg" onerror="this.style.display='none'; document.getElementById('auth-fallback-logo').classList.remove('hidden');" />
         <div id="auth-fallback-logo" class="logo-badge hidden">🛡️</div>
         <h1>Censo General de Staff</h1>
-        <p>Panel administrativo de jerarquía y control operativo</p>
+        <p>Gestión de jerarquía, tiempos de ascenso y feedbacks</p>
       </div>
 
       <div class="auth-tabs">
@@ -561,7 +816,7 @@
       </form>
 
       <div class="auth-note">
-        La primera cuenta registrada obtiene el rango de <strong>Propietario Principal</strong>. Las demás cuentas quedan bloqueadas hasta recibir aprobación manual.
+        La primera cuenta registrada obtiene el rol de <strong>Propietario Principal</strong>. Las demás cuentas quedan en espera hasta que las autorices manualmente.
       </div>
     </div>
   </section>
@@ -572,7 +827,7 @@
       <div id="pending-icon" class="logo-badge warning">⏳</div>
       <h1 id="pending-title">Acceso Pendiente de Aprobación</h1>
       <p id="pending-desc" class="muted">
-        Tu cuenta ha sido registrada, pero el Propietario Principal debe otorgarte permiso para ingresar al Censo General.
+        Tu cuenta fue creada correctamente. Espera a que el Propietario Principal apruebe tu acceso.
       </p>
       <div class="pending-info">
         <div><span>Nombre:</span> <strong id="pending-name"></strong></div>
@@ -590,10 +845,10 @@
     <header class="topbar">
       <div class="topbar-left">
         <img src="/logo.png" alt="Logo" class="logo-img-sm" onerror="this.style.display='none'; document.getElementById('nav-fallback-logo').classList.remove('hidden');" />
-        <span id="nav-fallback-logo" class="brand-icon hidden">🛡️</span>
+        <span id="nav-fallback-logo" class="hidden" style="font-size:1.5rem;">🛡️</span>
         <div>
-          <h2>Censo General de Staff</h2>
-          <span class="live-indicator"><span class="dot"></span> En tiempo real</span>
+          <h2>Origen RP · Censo de Staff</h2>
+          <span class="live-indicator"><span class="dot"></span> Sincronizado en tiempo real</span>
         </div>
       </div>
 
@@ -619,24 +874,24 @@
       <section id="view-censo" class="view">
         <div class="stats-grid">
           <div class="stat-card">
-            <span class="stat-label">Total Staff</span>
+            <span class="stat-label">👥 Total Staff</span>
             <strong id="stat-total">0</strong>
           </div>
           <div class="stat-card stat-ok">
-            <span class="stat-label">Operativos</span>
+            <span class="stat-label">🟢 Operativos</span>
             <strong id="stat-operativo">0</strong>
           </div>
+          <div class="stat-card stat-promo">
+            <span class="stat-label">🚀 Listos para Ascenso</span>
+            <strong id="stat-ready">0</strong>
+          </div>
           <div class="stat-card stat-warn">
-            <span class="stat-label">Ausencia</span>
+            <span class="stat-label">🟡 Ausencia</span>
             <strong id="stat-ausencia">0</strong>
           </div>
           <div class="stat-card stat-low">
-            <span class="stat-label">Bajo Rendimiento</span>
+            <span class="stat-label">🟠 Bajo Rendimiento</span>
             <strong id="stat-bajo">0</strong>
-          </div>
-          <div class="stat-card stat-off">
-            <span class="stat-label">Inactivos</span>
-            <strong id="stat-inactivo">0</strong>
           </div>
         </div>
 
@@ -647,6 +902,7 @@
           <select id="filter-principal"><option value="">Todos (Principal de)</option></select>
           <select id="filter-subrango"><option value="">Todos los subrangos</option></select>
           <select id="filter-status"><option value="">Todos los estados</option></select>
+          <button id="btn-only-ready" class="btn btn-secondary" type="button">🚀 Ascensos</button>
           <button id="btn-sort" class="btn btn-secondary" type="button">⬆️ Menor a Mayor</button>
         </div>
 
@@ -655,18 +911,16 @@
             <table>
               <thead>
                 <tr>
-                  <th>Staff / Discord ID</th>
-                  <th>Rango</th>
-                  <th>Encargado de</th>
-                  <th>Principal de</th>
+                  <th>Staff / Ingreso</th>
+                  <th>Rango &amp; Tiempo de Ascenso</th>
+                  <th>Encargado / Principal</th>
                   <th>Subrangos</th>
                   <th>Estado</th>
-                  <th>Notas</th>
-                  <th id="th-actions">Acciones</th>
+                  <th>Feedbacks y Acciones</th>
                 </tr>
               </thead>
               <tbody id="staff-tbody">
-                <tr><td colspan="8" class="empty-cell">Cargando censo...</td></tr>
+                <tr><td colspan="6" class="empty-cell">Cargando censo...</td></tr>
               </tbody>
             </table>
           </div>
@@ -677,7 +931,7 @@
       <section id="view-form" class="view hidden">
         <div class="form-card">
           <div class="form-card-header">
-            <h3 id="staff-form-title">Registrar Nuevo Miembro del Staff</h3>
+            <h3 id="staff-form-title">➕ Registrar Nuevo Miembro del Staff</h3>
             <button id="btn-cancel-edit" class="btn btn-secondary btn-sm hidden" type="button">Cancelar edición</button>
           </div>
 
@@ -706,28 +960,38 @@
               </div>
 
               <div class="form-group">
-                <label for="staff-encargado">Encargado de</label>
-                <select id="staff-encargado"></select>
+                <label for="staff-joined">📅 Fecha de Ingreso al Staff</label>
+                <input type="date" id="staff-joined" required />
               </div>
 
               <div class="form-group">
-                <label for="staff-principal">Principal de los Encargados</label>
-                <select id="staff-principal"></select>
+                <label for="staff-rank-date">⬆️ Fecha en que Obtuvo su Rango Actual</label>
+                <input type="date" id="staff-rank-date" required />
               </div>
             </div>
 
             <div class="form-group">
-              <label>Subrangos</label>
-              <div id="staff-subrangos-box" class="checkbox-grid"></div>
+              <label>📌 Encargado de (puedes elegir varios o ninguno)</label>
+              <div id="picker-encargado" class="multi-picker"></div>
             </div>
 
             <div class="form-group">
-              <label for="staff-notes">Observaciones / Rendimiento</label>
-              <textarea id="staff-notes" rows="3" placeholder="Anotaciones de actividad, ausencias justificadas, llamados de atención..."></textarea>
+              <label>👑 Principal de los Encargados (puedes elegir varios o ninguno)</label>
+              <div id="picker-principal" class="multi-picker"></div>
             </div>
 
-            <div class="form-actions">
-              <button type="submit" id="btn-save-staff" class="btn btn-primary">Guardar en el Censo</button>
+            <div class="form-group">
+              <label>⚙️ Subrangos (puedes elegir varios o ninguno)</label>
+              <div id="picker-subrangos" class="multi-picker"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="staff-notes">🗒️ Notas Generales</label>
+              <textarea id="staff-notes" rows="3" placeholder="Horarios, disponibilidad o notas rápidas del staff..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+              <button type="submit" id="btn-save-staff" class="btn btn-primary">💾 Guardar en el Censo</button>
             </div>
           </form>
         </div>
@@ -737,8 +1001,10 @@
       <section id="view-access" class="view hidden">
         <div class="table-card">
           <div class="card-header">
-            <h3>Control de Cuentas y Permisos</h3>
-            <p class="muted">Aprueba solicitudes nuevas o ajusta permisos de acceso al panel.</p>
+            <div>
+              <h3>🔐 Control de Cuentas y Permisos</h3>
+              <p class="muted">Aprueba solicitudes nuevas o ajusta permisos de acceso al panel.</p>
+            </div>
           </div>
           <div class="table-responsive">
             <table>
@@ -758,6 +1024,55 @@
     </main>
   </div>
 
+  <!-- MODAL DE EXPEDIENTE Y FEEDBACKS -->
+  <div id="dossier-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-staff-name" style="font-size:1.2rem; margin-bottom:6px;"></h3>
+          <div id="modal-staff-badges" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"></div>
+        </div>
+        <button id="btn-close-modal" class="btn btn-secondary btn-sm" type="button">✖ Cerrar</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="dossier-grid" id="modal-dossier-info"></div>
+
+        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); padding:12px 14px; border-radius:12px;">
+          <div id="modal-promote-text" style="font-size:0.86rem;"></div>
+          <button id="btn-modal-promote" class="btn btn-success btn-sm" type="button">🚀 Ascender Ahora</button>
+        </div>
+
+        <div id="modal-notes-box" class="dossier-box hidden">
+          <small>🗒️ Notas generales</small>
+          <div id="modal-notes-text" style="font-size:0.86rem; white-space:pre-wrap;"></div>
+        </div>
+
+        <div id="feedback-form-wrapper" class="feedback-form-box hidden">
+          <h4 style="font-size:0.92rem; margin-bottom:10px;">💬 Agregar Nuevo Feedback</h4>
+          <form id="feedback-form">
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="feedback-type">Tipo de Feedback</label>
+                <select id="feedback-type"></select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="feedback-comment">Detalle / Comentario</label>
+              <textarea id="feedback-comment" rows="3" placeholder="Ej. Excelente atención en reportes durante la semana, muy activo en soporte..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">➕ Registrar Feedback</button>
+          </form>
+        </div>
+
+        <div>
+          <h4 style="font-size:0.95rem; margin-bottom:10px;">📜 Historial de Feedbacks (<span id="modal-fb-count">0</span>)</h4>
+          <div id="feedback-list" class="feedback-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="/socket.io/socket.io.js"></script>
@@ -771,17 +1086,91 @@
     let staffList = [];
     let usersList = [];
     let sortAsc = true;
+    let onlyReadyFilter = false;
+    let activeModalStaffId = null;
 
     const authScreen = document.getElementById('auth-screen');
     const pendingScreen = document.getElementById('pending-screen');
     const appScreen = document.getElementById('app-screen');
     const toastEl = document.getElementById('toast');
 
+    function todayLocalISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function daysBetween(dateStr) {
+      if (!dateStr) return 0;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return 0;
+      const start = new Date(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((today - start) / 86400000);
+      return diff < 0 ? 0 : diff;
+    }
+
+    function formatDateShort(dateStr) {
+      if (!dateStr) return '—';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDuration(days) {
+      if (days < 7) return `${days}d`;
+      const weeks = Math.floor(days / 7);
+      const rem = days % 7;
+      return rem > 0 ? `${weeks} sem ${rem}d` : `${weeks} sem`;
+    }
+
+    function getPromoInfo(member) {
+      const rankMeta = config.ranksMeta.find((r) => r.name === member.rank) || config.ranksMeta[0];
+      const daysInRank = daysBetween(member.rank_obtained_at);
+      const daysJoined = daysBetween(member.joined_at);
+
+      if (!rankMeta.weeksToPromote) {
+        return {
+          rankMeta,
+          daysInRank,
+          daysJoined,
+          requiredDays: 0,
+          pct: 100,
+          isReady: false,
+          isMax: true
+        };
+      }
+
+      const requiredDays = rankMeta.weeksToPromote * 7;
+      const pct = Math.min(100, Math.round((daysInRank / requiredDays) * 100));
+      return {
+        rankMeta,
+        daysInRank,
+        daysJoined,
+        requiredDays,
+        remainingDays: Math.max(0, requiredDays - daysInRank),
+        pct,
+        isReady: daysInRank >= requiredDays,
+        isMax: false
+      };
+    }
+
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     async function api(url, options = {}) {
@@ -796,7 +1185,7 @@
 
     async function init() {
       config = await api('/api/config');
-      populateSelects();
+      populateControls();
 
       if (token) {
         try {
@@ -811,37 +1200,60 @@
       }
     }
 
-    function populateSelects() {
-      const fill = (id, list, defaultText = null) => {
+    function buildMultiPicker(containerId, metaList) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = '';
+      metaList.forEach((item) => {
+        const label = document.createElement('label');
+        label.className = 'pick-chip';
+        label.style.setProperty('--chip-color', item.color);
+        label.style.setProperty('--chip-border', item.border);
+        label.style.setProperty('--chip-bg', item.bg);
+        label.innerHTML = `<input type="checkbox" value="${escapeHtml(item.name)}" /> <span>${item.emoji} ${escapeHtml(item.name)}</span>`;
+        const cb = label.querySelector('input');
+        cb.addEventListener('change', () => label.classList.toggle('selected', cb.checked));
+        box.appendChild(label);
+      });
+    }
+
+    function setPickerValues(containerId, selectedArray) {
+      document.querySelectorAll(`#${containerId} .pick-chip`).forEach((label) => {
+        const cb = label.querySelector('input');
+        const active = selectedArray.includes(cb.value);
+        cb.checked = active;
+        label.classList.toggle('selected', active);
+      });
+    }
+
+    function getPickerValues(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((cb) => cb.value);
+    }
+
+    function populateControls() {
+      const fillSelect = (id, metaList, defaultText = null) => {
         const el = document.getElementById(id);
         el.innerHTML = defaultText ? `<option value="">${defaultText}</option>` : '';
-        list.forEach((item) => {
+        metaList.forEach((item) => {
           const opt = document.createElement('option');
-          opt.value = item;
-          opt.textContent = item;
+          opt.value = item.name;
+          opt.textContent = `${item.emoji} · ${item.name}`;
           el.appendChild(opt);
         });
       };
 
-      fill('staff-rank', config.ranks);
-      fill('staff-encargado', config.encargadoOptions);
-      fill('staff-principal', config.principalOptions);
-      fill('staff-status', config.statusOptions);
+      fillSelect('staff-rank', config.ranksMeta);
+      fillSelect('staff-status', config.statusMeta);
+      fillSelect('feedback-type', config.feedbackTypes);
 
-      fill('filter-rank', config.ranks, 'Todos los rangos');
-      fill('filter-encargado', config.encargadoOptions, 'Todos (Encargado de)');
-      fill('filter-principal', config.principalOptions, 'Todos (Principal de)');
-      fill('filter-subrango', config.subrangosOptions, 'Todos los subrangos');
-      fill('filter-status', config.statusOptions, 'Todos los estados');
+      fillSelect('filter-rank', config.ranksMeta, 'Todos los rangos');
+      fillSelect('filter-encargado', config.encargadoMeta, 'Todos (Encargado de)');
+      fillSelect('filter-principal', config.principalMeta, 'Todos (Principal de)');
+      fillSelect('filter-subrango', config.subrangosMeta, 'Todos los subrangos');
+      fillSelect('filter-status', config.statusMeta, 'Todos los estados');
 
-      const subBox = document.getElementById('staff-subrangos-box');
-      subBox.innerHTML = '';
-      config.subrangosOptions.forEach((sub) => {
-        const label = document.createElement('label');
-        label.className = 'checkbox-item';
-        label.innerHTML = `<input type="checkbox" value="${sub}"> <span>${sub}</span>`;
-        subBox.appendChild(label);
-      });
+      buildMultiPicker('picker-encargado', config.encargadoMeta);
+      buildMultiPicker('picker-principal', config.principalMeta);
+      buildMultiPicker('picker-subrangos', config.subrangosMeta);
     }
 
     // AUTENTICACIÓN
@@ -919,7 +1331,7 @@
       appScreen.classList.remove('hidden');
 
       document.getElementById('user-name').textContent = currentUser.name;
-      const roleNames = { owner: 'Propietario', admin: 'Administrador', lector: 'Solo Lectura' };
+      const roleNames = { owner: '👑 Propietario', admin: '🛡️ Admin', lector: '👁️ Lector' };
       document.getElementById('user-role').textContent = roleNames[currentUser.role] || currentUser.role;
 
       const canEdit = ['owner', 'admin'].includes(currentUser.role);
@@ -927,7 +1339,6 @@
 
       document.getElementById('nav-register').classList.toggle('hidden', !canEdit);
       document.getElementById('nav-access').classList.toggle('hidden', !isOwner);
-      document.getElementById('th-actions').classList.toggle('hidden', !canEdit);
 
       loadStaff();
       if (isOwner) loadUsers();
@@ -937,6 +1348,7 @@
       token = null;
       currentUser = null;
       localStorage.removeItem('staff_token');
+      closeModal();
       showAuthScreen();
     }
 
@@ -977,6 +1389,9 @@
         staffList = await api('/api/staff');
         renderStats();
         renderStaffTable();
+        if (activeModalStaffId) {
+          refreshActiveModal();
+        }
       } catch (err) {
         showToast(err.message);
       }
@@ -985,9 +1400,20 @@
     function renderStats() {
       document.getElementById('stat-total').textContent = staffList.length;
       document.getElementById('stat-operativo').textContent = staffList.filter((s) => s.status === 'Operativo').length;
+      document.getElementById('stat-ready').textContent = staffList.filter((s) => getPromoInfo(s).isReady).length;
       document.getElementById('stat-ausencia').textContent = staffList.filter((s) => s.status === 'Ausencia').length;
       document.getElementById('stat-bajo').textContent = staffList.filter((s) => s.status === 'Bajo Rendimiento').length;
-      document.getElementById('stat-inactivo').textContent = staffList.filter((s) => s.status === 'Inactivo').length;
+    }
+
+    function renderColoredChip(name, metaList) {
+      const meta = metaList.find((m) => m.name === name);
+      if (!meta) return `<span class="tag-chip">${escapeHtml(name)}</span>`;
+      return `<span class="tag-chip" style="--c-color:${meta.color}; --c-border:${meta.border}; --c-bg:${meta.bg};">${meta.emoji} ${escapeHtml(meta.name)}</span>`;
+    }
+
+    function renderRankBadge(rankName) {
+      const meta = config.ranksMeta.find((r) => r.name === rankName) || config.ranksMeta[0];
+      return `<span class="discord-role-badge" style="--r-color:${meta.color}; --r-border:${meta.border}; --r-bg:${meta.bg};">${meta.emoji} · ${escapeHtml(meta.name)}</span>`;
     }
 
     function getFilteredStaff() {
@@ -1001,10 +1427,11 @@
       const filtered = staffList.filter((s) => {
         if (q && !s.name.toLowerCase().includes(q) && !s.discord_id.toLowerCase().includes(q)) return false;
         if (fRank && s.rank !== fRank) return false;
-        if (fEnc && s.encargado_de !== fEnc) return false;
-        if (fPrin && s.principal_de !== fPrin) return false;
+        if (fEnc && !s.encargado_de.includes(fEnc)) return false;
+        if (fPrin && !s.principal_de.includes(fPrin)) return false;
         if (fSub && !s.subrangos.includes(fSub)) return false;
         if (fStatus && s.status !== fStatus) return false;
+        if (onlyReadyFilter && !getPromoInfo(s).isReady) return false;
         return true;
       });
 
@@ -1015,69 +1442,99 @@
       });
     }
 
-    function getRankClass(level) {
-      if (level === 7) return 'rank-top';
-      if (level >= 5) return 'rank-admin';
-      return 'rank-mod';
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function renderStaffTable() {
       const tbody = document.getElementById('staff-tbody');
       const rows = getFilteredStaff();
       const canEdit = ['owner', 'admin'].includes(currentUser.role);
 
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${canEdit ? 8 : 7}" class="empty-cell">No hay miembros que coincidan con los filtros.</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No hay miembros que coincidan con los filtros.</td></tr>';
         return;
       }
 
       tbody.innerHTML = rows
         .map((s) => {
+          const promo = getPromoInfo(s);
+          const statusMeta = config.statusMeta.find((st) => st.name === s.status) || config.statusMeta[0];
+
+          let promoHtml = '';
+          if (promo.isMax) {
+            promoHtml = `<div class="promo-box"><div class="promo-text"><span>En rango: ${formatDuration(promo.daysInRank)}</span><span>👑 Máximo</span></div></div>`;
+          } else {
+            promoHtml = `
+              <div class="promo-box">
+                <div class="promo-text">
+                  <span>Desde ${formatDateShort(s.rank_obtained_at)}</span>
+                  <strong>${promo.daysInRank} / ${promo.requiredDays}d</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill ${promo.isReady ? 'ready' : ''}" style="width:${promo.pct}%"></div>
+                </div>
+                ${
+                  promo.isReady
+                    ? `<span class="promo-ready-pill">🚀 Listo para ${escapeHtml(promo.rankMeta.nextRank)}</span>`
+                    : `<div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">Faltan ${promo.remainingDays}d (${promo.rankMeta.weeksToPromote} sem)</div>`
+                }
+              </div>
+            `;
+          }
+
+          const areasParts = [];
+          if (s.principal_de.length > 0) {
+            areasParts.push(`<div class="chip-list">${s.principal_de.map((p) => renderColoredChip(p, config.principalMeta)).join('')}</div>`);
+          }
+          if (s.encargado_de.length > 0) {
+            areasParts.push(`<div class="chip-list">${s.encargado_de.map((e) => renderColoredChip(e, config.encargadoMeta)).join('')}</div>`);
+          }
+          const areasHtml = areasParts.length
+            ? `<div class="chip-group-stack">${areasParts.join('')}</div>`
+            : '<span class="muted">Sin área asignada</span>';
+
           const subHtml = s.subrangos.length
-            ? `<div class="chip-list">${s.subrangos.map((sr) => `<span class="chip">${escapeHtml(sr)}</span>`).join('')}</div>`
+            ? `<div class="chip-list">${s.subrangos.map((sr) => renderColoredChip(sr, config.subrangosMeta)).join('')}</div>`
             : '<span class="muted">Ninguno</span>';
 
-          const statusKey = s.status.split(' ')[0];
           const statusHtml = canEdit
-            ? `<select class="status-select status-${statusKey}" onchange="changeStaffStatus(${s.id}, this.value)">
-                 ${config.statusOptions
-                   .map((st) => `<option value="${st}" ${st === s.status ? 'selected' : ''}>${st}</option>`)
+            ? `<select class="status-select" style="color:${statusMeta.color}; border-color:${statusMeta.border}; background:${statusMeta.bg};" onchange="changeStaffStatus(${s.id}, this.value)">
+                 ${config.statusMeta
+                   .map((st) => `<option value="${st.name}" style="background:#111622; color:#fff;" ${st.name === s.status ? 'selected' : ''}>${st.emoji} ${st.name}</option>`)
                    .join('')}
                </select>`
-            : `<span class="pill status-${statusKey}">${escapeHtml(s.status)}</span>`;
+            : `<span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>`;
 
-          const actionsHtml = canEdit
-            ? `<td>
-                 <div class="action-group">
-                   <button class="btn btn-secondary btn-sm" onclick="editStaff(${s.id})">Editar</button>
-                   <button class="btn btn-danger btn-sm" onclick="deleteStaff(${s.id}, '${escapeHtml(s.name)}')">Eliminar</button>
-                 </div>
-               </td>`
+          const promoteBtn =
+            canEdit && !promo.isMax && promo.isReady
+              ? `<button class="btn btn-success btn-sm" title="Ascender al siguiente rango" onclick="promoteStaff(${s.id})">⬆️</button>`
+              : '';
+
+          const editBtns = canEdit
+            ? `${promoteBtn}
+               <button class="btn btn-secondary btn-sm" title="Editar" onclick="editStaff(${s.id})">✏️</button>
+               <button class="btn btn-danger btn-sm" title="Eliminar" onclick="deleteStaff(${s.id})">🗑️</button>`
             : '';
 
           return `
             <tr>
               <td>
-                <strong>${escapeHtml(s.name)}</strong><br/>
+                <div class="staff-name-link" onclick="openDossier(${s.id})">${escapeHtml(s.name)}</div>
                 <span class="discord-copy" title="Clic para copiar ID" onclick="copyText('${escapeHtml(s.discord_id)}')">
                   ${escapeHtml(s.discord_id)}
                 </span>
+                <div class="join-meta">📅 Ingreso: ${formatDateShort(s.joined_at)} (${formatDuration(promo.daysJoined)})</div>
               </td>
-              <td><span class="pill ${getRankClass(s.rank_level)}">${s.rank_level}. ${escapeHtml(s.rank)}</span></td>
-              <td>${s.encargado_de !== 'Ninguno' ? escapeHtml(s.encargado_de) : '<span class="muted">Ninguno</span>'}</td>
-              <td>${s.principal_de !== 'Ninguno' ? escapeHtml(s.principal_de) : '<span class="muted">Ninguno</span>'}</td>
+              <td>
+                ${renderRankBadge(s.rank)}
+                ${promoHtml}
+              </td>
+              <td>${areasHtml}</td>
               <td>${subHtml}</td>
               <td>${statusHtml}</td>
-              <td class="notes-cell">${escapeHtml(s.notes || '—')}</td>
-              ${actionsHtml}
+              <td>
+                <div class="action-group">
+                  <button class="btn btn-blue btn-sm" onclick="openDossier(${s.id})">💬 Feedbacks (${s.feedback_count})</button>
+                  ${editBtns}
+                </div>
+              </td>
             </tr>
           `;
         })
@@ -1102,6 +1559,22 @@
       }
     };
 
+    window.promoteStaff = async (id) => {
+      const member = staffList.find((s) => s.id === id);
+      if (!member) return;
+      const promo = getPromoInfo(member);
+      if (promo.isMax) return;
+      if (!confirm(`¿Ascender a ${member.name} al rango ${promo.rankMeta.nextRank}? Se reiniciará su fecha de rango a hoy.`)) {
+        return;
+      }
+      try {
+        const res = await api(`/api/staff/${id}/promote`, { method: 'POST' });
+        showToast(`🚀 ${res.message}`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
     window.editStaff = (id) => {
       const member = staffList.find((s) => s.id === id);
       if (!member) return;
@@ -1111,25 +1584,27 @@
       document.getElementById('staff-discord').value = member.discord_id;
       document.getElementById('staff-rank').value = member.rank;
       document.getElementById('staff-status').value = member.status;
-      document.getElementById('staff-encargado').value = member.encargado_de;
-      document.getElementById('staff-principal').value = member.principal_de;
+      document.getElementById('staff-joined').value = member.joined_at || todayLocalISO();
+      document.getElementById('staff-rank-date').value = member.rank_obtained_at || todayLocalISO();
       document.getElementById('staff-notes').value = member.notes || '';
 
-      document.querySelectorAll('#staff-subrangos-box input[type="checkbox"]').forEach((cb) => {
-        cb.checked = member.subrangos.includes(cb.value);
-      });
+      setPickerValues('picker-encargado', member.encargado_de || []);
+      setPickerValues('picker-principal', member.principal_de || []);
+      setPickerValues('picker-subrangos', member.subrangos || []);
 
-      document.getElementById('staff-form-title').textContent = `Editando a ${member.name}`;
-      document.getElementById('btn-save-staff').textContent = 'Actualizar Cambios';
+      document.getElementById('staff-form-title').textContent = `✏️ Editando a ${member.name}`;
+      document.getElementById('btn-save-staff').textContent = '💾 Actualizar Cambios';
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
       switchView('form');
     };
 
-    window.deleteStaff = async (id, name) => {
-      if (!confirm(`¿Seguro que deseas eliminar a ${name} del censo?`)) return;
+    window.deleteStaff = async (id) => {
+      const member = staffList.find((s) => s.id === id);
+      if (!member) return;
+      if (!confirm(`¿Seguro que deseas eliminar a ${member.name} y todos sus feedbacks?`)) return;
       try {
         await api(`/api/staff/${id}`, { method: 'DELETE' });
-        showToast(`${name} eliminado del censo.`);
+        showToast(`${member.name} eliminado del censo.`);
       } catch (err) {
         showToast(err.message);
       }
@@ -1138,8 +1613,14 @@
     function resetStaffForm() {
       document.getElementById('staff-form').reset();
       document.getElementById('staff-id').value = '';
-      document.getElementById('staff-form-title').textContent = 'Registrar Nuevo Miembro del Staff';
-      document.getElementById('btn-save-staff').textContent = 'Guardar en el Censo';
+      const today = todayLocalISO();
+      document.getElementById('staff-joined').value = today;
+      document.getElementById('staff-rank-date').value = today;
+      setPickerValues('picker-encargado', []);
+      setPickerValues('picker-principal', []);
+      setPickerValues('picker-subrangos', []);
+      document.getElementById('staff-form-title').textContent = '➕ Registrar Nuevo Miembro del Staff';
+      document.getElementById('btn-save-staff').textContent = '💾 Guardar en el Censo';
       document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
@@ -1151,18 +1632,17 @@
     document.getElementById('staff-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('staff-id').value;
-      const subrangos = Array.from(
-        document.querySelectorAll('#staff-subrangos-box input[type="checkbox"]:checked')
-      ).map((cb) => cb.value);
 
       const payload = {
         name: document.getElementById('staff-name').value.trim(),
         discord_id: document.getElementById('staff-discord').value.trim(),
         rank: document.getElementById('staff-rank').value,
         status: document.getElementById('staff-status').value,
-        encargado_de: document.getElementById('staff-encargado').value,
-        principal_de: document.getElementById('staff-principal').value,
-        subrangos,
+        joined_at: document.getElementById('staff-joined').value,
+        rank_obtained_at: document.getElementById('staff-rank-date').value,
+        encargado_de: getPickerValues('picker-encargado'),
+        principal_de: getPickerValues('picker-principal'),
+        subrangos: getPickerValues('picker-subrangos'),
         notes: document.getElementById('staff-notes').value.trim()
       };
 
@@ -1184,13 +1664,175 @@
     ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
       .forEach((id) => document.getElementById(id).addEventListener('input', renderStaffTable));
 
+    document.getElementById('btn-only-ready').addEventListener('click', (e) => {
+      onlyReadyFilter = !onlyReadyFilter;
+      e.target.classList.toggle('btn-success', onlyReadyFilter);
+      e.target.classList.toggle('btn-secondary', !onlyReadyFilter);
+      renderStaffTable();
+    });
+
     document.getElementById('btn-sort').addEventListener('click', (e) => {
       sortAsc = !sortAsc;
       e.target.textContent = sortAsc ? '⬆️ Menor a Mayor' : '⬇️ Mayor a Menor';
       renderStaffTable();
     });
 
+    // ========================
+    // MODAL EXPEDIENTE & FEEDBACKS
+    // ========================
+
+    window.openDossier = async (staffId) => {
+      activeModalStaffId = staffId;
+      document.getElementById('dossier-modal').classList.remove('hidden');
+      refreshActiveModal();
+      await loadFeedbacks(staffId);
+    };
+
+    function refreshActiveModal() {
+      const member = staffList.find((s) => s.id === activeModalStaffId);
+      if (!member) {
+        closeModal();
+        return;
+      }
+
+      const promo = getPromoInfo(member);
+      const canEdit = ['owner', 'admin'].includes(currentUser.role);
+      const statusMeta = config.statusMeta.find((st) => st.name === member.status) || config.statusMeta[0];
+
+      document.getElementById('modal-staff-name').textContent = member.name;
+      document.getElementById('modal-staff-badges').innerHTML = `
+        ${renderRankBadge(member.rank)}
+        <span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>
+        <span class="discord-copy" style="margin-top:0;" onclick="copyText('${escapeHtml(member.discord_id)}')">ID: ${escapeHtml(member.discord_id)}</span>
+      `;
+
+      document.getElementById('modal-dossier-info').innerHTML = `
+        <div class="dossier-box">
+          <small>📅 Ingreso al Staff</small>
+          <strong>${formatDateShort(member.joined_at)}</strong>
+          <div class="muted">${formatDuration(promo.daysJoined)} en el equipo</div>
+        </div>
+        <div class="dossier-box">
+          <small>⬆️ Rango Actual Obtenido</small>
+          <strong>${formatDateShort(member.rank_obtained_at)}</strong>
+          <div class="muted">${formatDuration(promo.daysInRank)} con este rango</div>
+        </div>
+        <div class="dossier-box">
+          <small>🎯 Meta de Ascenso</small>
+          <strong>${promo.isMax ? '👑 Rango Máximo' : `${promo.rankMeta.weeksToPromote} semanas (${promo.requiredDays}d)`}</strong>
+          <div class="muted">${promo.isMax ? 'Sin próximo nivel' : promo.isReady ? '✅ Tiempo cumplido' : `Faltan ${promo.remainingDays} días`}</div>
+        </div>
+      `;
+
+      const promoteBar = document.getElementById('modal-promote-bar');
+      if (canEdit && !promo.isMax) {
+        promoteBar.classList.remove('hidden');
+        document.getElementById('modal-promote-text').innerHTML = promo.isReady
+          ? `<strong>🚀 ¡Listo para ascender!</strong> Ya cumplió las ${promo.rankMeta.weeksToPromote} semanas para subir a <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong>.`
+          : `Siguiente rango: <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong> (faltan ${promo.remainingDays} días, pero puedes ascenderlo manualmente si lo decides).`;
+      } else {
+        promoteBar.classList.add('hidden');
+      }
+
+      const notesBox = document.getElementById('modal-notes-box');
+      if (member.notes) {
+        notesBox.classList.remove('hidden');
+        document.getElementById('modal-notes-text').textContent = member.notes;
+      } else {
+        notesBox.classList.add('hidden');
+      }
+
+      document.getElementById('feedback-form-wrapper').classList.toggle('hidden', !canEdit);
+    }
+
+    async function loadFeedbacks(staffId) {
+      const listEl = document.getElementById('feedback-list');
+      listEl.innerHTML = '<div class="muted">Cargando feedbacks...</div>';
+      try {
+        const items = await api(`/api/staff/${staffId}/feedbacks`);
+        document.getElementById('modal-fb-count').textContent = items.length;
+        const canEdit = ['owner', 'admin'].includes(currentUser.role);
+
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="muted" style="text-align:center; padding:18px;">Aún no hay feedbacks registrados para este miembro.</div>';
+          return;
+        }
+
+        listEl.innerHTML = items
+          .map((fb) => {
+            const typeMeta = config.feedbackTypes.find((t) => t.name === fb.type) || config.feedbackTypes[0];
+            const dateText = fb.created_at ? fb.created_at.slice(0, 16).replace('T', ' ') : '';
+            const delBtn = canEdit
+              ? `<button class="btn btn-danger btn-sm" onclick="deleteFeedback(${fb.id})">🗑️</button>`
+              : '';
+
+            return `
+              <div class="feedback-item">
+                <div class="feedback-item-top">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span class="tag-chip" style="--c-color:${typeMeta.color}; --c-border:${typeMeta.border}; --c-bg:${typeMeta.bg};">${typeMeta.emoji} ${escapeHtml(typeMeta.name)}</span>
+                    <strong style="font-size:0.84rem;">${escapeHtml(fb.author_name)}</strong>
+                    <span class="muted" style="font-size:0.75rem;">${escapeHtml(dateText)}</span>
+                  </div>
+                  ${delBtn}
+                </div>
+                <div class="feedback-comment">${escapeHtml(fb.comment)}</div>
+              </div>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        listEl.innerHTML = `<div class="error-msg">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('btn-modal-promote').addEventListener('click', () => {
+      if (activeModalStaffId) promoteStaff(activeModalStaffId);
+    });
+
+    document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeModalStaffId) return;
+      const type = document.getElementById('feedback-type').value;
+      const comment = document.getElementById('feedback-comment').value.trim();
+      if (!comment) return;
+
+      try {
+        await api(`/api/staff/${activeModalStaffId}/feedbacks`, {
+          method: 'POST',
+          body: JSON.stringify({ type, comment })
+        });
+        document.getElementById('feedback-comment').value = '';
+        showToast('Feedback guardado.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    window.deleteFeedback = async (feedbackId) => {
+      if (!confirm('¿Eliminar este feedback?')) return;
+      try {
+        await api(`/api/feedbacks/${feedbackId}`, { method: 'DELETE' });
+        showToast('Feedback eliminado.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    function closeModal() {
+      activeModalStaffId = null;
+      document.getElementById('dossier-modal').classList.add('hidden');
+    }
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('dossier-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'dossier-modal') closeModal();
+    });
+
+    // ========================
     // GESTIÓN DE ACCESOS (OWNER)
+    // ========================
+
     async function loadUsers() {
       try {
         usersList = await api('/api/users');
@@ -1217,7 +1859,7 @@
                      <button class="btn btn-success btn-sm" onclick="setUserRole(${u.id}, 'admin')">Dar Admin</button>
                      <button class="btn btn-secondary btn-sm" onclick="setUserRole(${u.id}, 'lector')">Solo Lectura</button>
                      <button class="btn btn-warning btn-sm" onclick="setUserRole(${u.id}, 'rechazado')">Bloquear</button>
-                     <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id}, '${escapeHtml(u.name)}')">Eliminar</button>
+                     <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Eliminar</button>
                    </div>`;
 
             return `
@@ -1247,8 +1889,9 @@
       }
     };
 
-    window.deleteUser = async (id, name) => {
-      if (!confirm(`¿Eliminar la cuenta de ${name}?`)) return;
+    window.deleteUser = async (id) => {
+      const target = usersList.find((u) => u.id === id);
+      if (!confirm(`¿Eliminar la cuenta de ${target ? target.name : 'este usuario'}?`)) return;
       try {
         await api(`/api/users/${id}`, { method: 'DELETE' });
         showToast('Cuenta eliminada.');
@@ -1257,10 +1900,19 @@
       }
     };
 
+    // ========================
     // TIEMPO REAL (SOCKET.IO)
+    // ========================
+
     socket.on('staff:updated', () => {
       if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
         loadStaff();
+      }
+    });
+
+    socket.on('feedback:updated', ({ staffId }) => {
+      if (activeModalStaffId === staffId) {
+        loadFeedbacks(staffId);
       }
     });
 
