@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Censo General de Staff</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1b2232;
+      --border: #273046;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .text-center { text-align: center; }
+
+    /* AUTH & PENDING */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .auth-header p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .logo-img-lg {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 14px;
+      margin: 0 auto 12px;
+      display: block;
+    }
+
+    .logo-img-sm {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .logo-badge {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .logo-badge.warning {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .auth-tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .auth-note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .pending-info {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .pending-info span { color: var(--muted); }
+
+    .pending-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* FORM CONTROLS */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: 0.15s;
+    }
+
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: #475569; }
+    .btn-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .btn-warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon { font-size: 1.6rem; }
+    .topbar-left h2 { font-size: 1.05rem; }
+
+    .live-indicator {
+      font-size: 0.75rem;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .badge-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .role-tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      font-weight: 700;
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.82rem; }
+    .stat-card strong { font-size: 1.6rem; }
+    .stat-ok strong { color: var(--green); }
+    .stat-warn strong { color: var(--yellow); }
+    .stat-low strong { color: var(--orange); }
+    .stat-off strong { color: var(--red); }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2fr repeat(5, 1fr) auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1100px) {
+      .toolbar {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+    }
+
+    .table-card, .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .card-header, .form-card-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-card form { padding: 20px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .checkbox-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .table-responsive { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .empty-cell {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px;
+    }
+
+    .discord-copy {
+      display: inline-block;
+      margin-top: 3px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .discord-copy:hover { background: rgba(59, 130, 246, 0.25); }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .rank-mod { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .rank-admin { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+    .rank-top { background: rgba(245, 158, 11, 0.22); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #cbd5e1;
+    }
+
+    .status-select {
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+
+    .status-Operativo { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .status-Ausencia { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .status-Bajo { color: #fdba74; border-color: rgba(249, 115, 22, 0.45); }
+    .status-Inactivo { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+    .notes-cell {
+      max-width: 200px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN / REGISTRO -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="/logo.png" alt="Logo" class="logo-img-lg" onerror="this.style.display='none'; document.getElementById('auth-fallback-logo').classList.remove('hidden');" />
+        <div id="auth-fallback-logo" class="logo-badge hidden">🛡️</div>
+        <h1>Censo General de Staff</h1>
+        <p>Panel administrativo de jerarquía y control operativo</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Iniciar Sesión</button>
+        <button id="tab-register" class="auth-tab" type="button">Crear Cuenta</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="field-name" class="form-group hidden">
+          <label for="auth-name">Nombre / Alias</label>
+          <input type="text" id="auth-name" placeholder="Ej. Lord Madara" />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-discord">ID de Discord</label>
+          <input type="text" id="auth-discord" placeholder="Ej. 849201938475629182" required />
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password">Contraseña</label>
+          <input type="password" id="auth-password" placeholder="Mínimo 6 caracteres" required />
+        </div>
+
+        <p id="auth-error" class="error-msg hidden"></p>
+
+        <button id="auth-submit" type="submit" class="btn btn-primary btn-full">
+          Entrar al Panel
+        </button>
+      </form>
+
+      <div class="auth-note">
+        La primera cuenta registrada obtiene el rango de <strong>Propietario Principal</strong>. Las demás cuentas quedan bloqueadas hasta recibir aprobación manual.
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA PENDIENTE / BLOQUEADA -->
+  <section id="pending-screen" class="auth-wrapper hidden">
+    <div class="auth-card text-center">
+      <div id="pending-icon" class="logo-badge warning">⏳</div>
+      <h1 id="pending-title">Acceso Pendiente de Aprobación</h1>
+      <p id="pending-desc" class="muted">
+        Tu cuenta ha sido registrada, pero el Propietario Principal debe otorgarte permiso para ingresar al Censo General.
+      </p>
+      <div class="pending-info">
+        <div><span>Nombre:</span> <strong id="pending-name"></strong></div>
+        <div><span>ID de Discord:</span> <strong id="pending-discord"></strong></div>
+      </div>
+      <div class="pending-actions">
+        <button id="btn-recheck" class="btn btn-primary" type="button">Verificar Estado</button>
+        <button id="btn-pending-logout" class="btn btn-secondary" type="button">Cerrar Sesión</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="app-screen" class="app-layout hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="/logo.png" alt="Logo" class="logo-img-sm" onerror="this.style.display='none'; document.getElementById('nav-fallback-logo').classList.remove('hidden');" />
+        <span id="nav-fallback-logo" class="brand-icon hidden">🛡️</span>
+        <div>
+          <h2>Censo General de Staff</h2>
+          <span class="live-indicator"><span class="dot"></span> En tiempo real</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="censo">📋 Censo General</button>
+        <button class="nav-btn hidden" id="nav-register" data-view="form">➕ Registrar Staff</button>
+        <button class="nav-btn hidden" id="nav-access" data-view="access">
+          🔐 Gestión de Accesos <span id="pending-badge" class="badge-count hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="user-pill">
+          <strong id="user-name"></strong>
+          <span id="user-role" class="role-tag"></span>
+        </div>
+        <button id="btn-logout" class="btn btn-secondary btn-sm">Salir</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- VISTA 1: CENSO GENERAL -->
+      <section id="view-censo" class="view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Staff</span>
+            <strong id="stat-total">0</strong>
+          </div>
+          <div class="stat-card stat-ok">
+            <span class="stat-label">Operativos</span>
+            <strong id="stat-operativo">0</strong>
+          </div>
+          <div class="stat-card stat-warn">
+            <span class="stat-label">Ausencia</span>
+            <strong id="stat-ausencia">0</strong>
+          </div>
+          <div class="stat-card stat-low">
+            <span class="stat-label">Bajo Rendimiento</span>
+            <strong id="stat-bajo">0</strong>
+          </div>
+          <div class="stat-card stat-off">
+            <span class="stat-label">Inactivos</span>
+            <strong id="stat-inactivo">0</strong>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="filter-search" placeholder="🔍 Buscar por nombre o ID de Discord..." />
+          <select id="filter-rank"><option value="">Todos los rangos</option></select>
+          <select id="filter-encargado"><option value="">Todos (Encargado de)</option></select>
+          <select id="filter-principal"><option value="">Todos (Principal de)</option></select>
+          <select id="filter-subrango"><option value="">Todos los subrangos</option></select>
+          <select id="filter-status"><option value="">Todos los estados</option></select>
+          <button id="btn-sort" class="btn btn-secondary" type="button">⬆️ Menor a Mayor</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Staff / Discord ID</th>
+                  <th>Rango</th>
+                  <th>Encargado de</th>
+                  <th>Principal de</th>
+                  <th>Subrangos</th>
+                  <th>Estado</th>
+                  <th>Notas</th>
+                  <th id="th-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="staff-tbody">
+                <tr><td colspan="8" class="empty-cell">Cargando censo...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: REGISTRAR / EDITAR STAFF -->
+      <section id="view-form" class="view hidden">
+        <div class="form-card">
+          <div class="form-card-header">
+            <h3 id="staff-form-title">Registrar Nuevo Miembro del Staff</h3>
+            <button id="btn-cancel-edit" class="btn btn-secondary btn-sm hidden" type="button">Cancelar edición</button>
+          </div>
+
+          <form id="staff-form">
+            <input type="hidden" id="staff-id" />
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="staff-name">Nombre del Staff *</label>
+                <input type="text" id="staff-name" placeholder="Nombre IC / Discord" required />
+              </div>
+
+              <div class="form-group">
+                <label for="staff-discord">ID de Discord *</label>
+                <input type="text" id="staff-discord" placeholder="Ej. 728193847261524312" required />
+              </div>
+
+              <div class="form-group">
+                <label for="staff-rank">Rango (Menor a Mayor) *</label>
+                <select id="staff-rank" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="staff-status">Estado Operativo</label>
+                <select id="staff-status"></select>
+              </div>
+
+              <div class="form-group">
+                <label for="staff-encargado">Encargado de</label>
+                <select id="staff-encargado"></select>
+              </div>
+
+              <div class="form-group">
+                <label for="staff-principal">Principal de los Encargados</label>
+                <select id="staff-principal"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Subrangos</label>
+              <div id="staff-subrangos-box" class="checkbox-grid"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="staff-notes">Observaciones / Rendimiento</label>
+              <textarea id="staff-notes" rows="3" placeholder="Anotaciones de actividad, ausencias justificadas, llamados de atención..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-save-staff" class="btn btn-primary">Guardar en el Censo</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VISTA 3: GESTIÓN DE ACCESOS (SOLO OWNER) -->
+      <section id="view-access" class="view hidden">
+        <div class="table-card">
+          <div class="card-header">
+            <h3>Control de Cuentas y Permisos</h3>
+            <p class="muted">Aprueba solicitudes nuevas o ajusta permisos de acceso al panel.</p>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>ID de Discord</th>
+                  <th>Permiso Actual</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    let authMode = 'login';
+    let token = localStorage.getItem('staff_token') || null;
+    let currentUser = null;
+    let config = null;
+    let staffList = [];
+    let usersList = [];
+    let sortAsc = true;
+
+    const authScreen = document.getElementById('auth-screen');
+    const pendingScreen = document.getElementById('pending-screen');
+    const appScreen = document.getElementById('app-screen');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3000);
+    }
+
+    async function api(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Error en la petición');
+      return data;
+    }
+
+    async function init() {
+      config = await api('/api/config');
+      populateSelects();
+
+      if (token) {
+        try {
+          const { user } = await api('/api/auth/me');
+          currentUser = user;
+          renderSessionState();
+        } catch {
+          logout();
+        }
+      } else {
+        showAuthScreen();
+      }
+    }
+
+    function populateSelects() {
+      const fill = (id, list, defaultText = null) => {
+        const el = document.getElementById(id);
+        el.innerHTML = defaultText ? `<option value="">${defaultText}</option>` : '';
+        list.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          el.appendChild(opt);
+        });
+      };
+
+      fill('staff-rank', config.ranks);
+      fill('staff-encargado', config.encargadoOptions);
+      fill('staff-principal', config.principalOptions);
+      fill('staff-status', config.statusOptions);
+
+      fill('filter-rank', config.ranks, 'Todos los rangos');
+      fill('filter-encargado', config.encargadoOptions, 'Todos (Encargado de)');
+      fill('filter-principal', config.principalOptions, 'Todos (Principal de)');
+      fill('filter-subrango', config.subrangosOptions, 'Todos los subrangos');
+      fill('filter-status', config.statusOptions, 'Todos los estados');
+
+      const subBox = document.getElementById('staff-subrangos-box');
+      subBox.innerHTML = '';
+      config.subrangosOptions.forEach((sub) => {
+        const label = document.createElement('label');
+        label.className = 'checkbox-item';
+        label.innerHTML = `<input type="checkbox" value="${sub}"> <span>${sub}</span>`;
+        subBox.appendChild(label);
+      });
+    }
+
+    // AUTENTICACIÓN
+    document.getElementById('tab-login').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('tab-register').addEventListener('click', () => setAuthMode('register'));
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('field-name').classList.toggle('hidden', mode === 'login');
+      document.getElementById('auth-name').required = mode === 'register';
+      document.getElementById('auth-submit').textContent =
+        mode === 'login' ? 'Entrar al Panel' : 'Crear Cuenta';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('auth-error');
+      errorEl.classList.add('hidden');
+
+      const payload = {
+        discord_id: document.getElementById('auth-discord').value.trim(),
+        password: document.getElementById('auth-password').value
+      };
+      if (authMode === 'register') {
+        payload.name = document.getElementById('auth-name').value.trim();
+      }
+
+      try {
+        const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+        const data = await api(endpoint, { method: 'POST', body: JSON.stringify(payload) });
+        token = data.token;
+        localStorage.setItem('staff_token', token);
+        currentUser = data.user;
+        document.getElementById('auth-form').reset();
+        renderSessionState();
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+      }
+    });
+
+    function showAuthScreen() {
+      authScreen.classList.remove('hidden');
+      pendingScreen.classList.add('hidden');
+      appScreen.classList.add('hidden');
+    }
+
+    function renderSessionState() {
+      authScreen.classList.add('hidden');
+
+      if (!['owner', 'admin', 'lector'].includes(currentUser.role)) {
+        appScreen.classList.add('hidden');
+        pendingScreen.classList.remove('hidden');
+        document.getElementById('pending-name').textContent = currentUser.name;
+        document.getElementById('pending-discord').textContent = currentUser.discord_id;
+
+        if (currentUser.role === 'rechazado') {
+          document.getElementById('pending-icon').textContent = '🚫';
+          document.getElementById('pending-title').textContent = 'Acceso Denegado';
+          document.getElementById('pending-desc').textContent =
+            'El Propietario Principal ha bloqueado o rechazado el acceso de esta cuenta.';
+        } else {
+          document.getElementById('pending-icon').textContent = '⏳';
+          document.getElementById('pending-title').textContent = 'Acceso Pendiente de Aprobación';
+          document.getElementById('pending-desc').textContent =
+            'Tu cuenta fue registrada correctamente. Espera a que el Propietario Principal te autorice.';
+        }
+        return;
+      }
+
+      pendingScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+
+      document.getElementById('user-name').textContent = currentUser.name;
+      const roleNames = { owner: 'Propietario', admin: 'Administrador', lector: 'Solo Lectura' };
+      document.getElementById('user-role').textContent = roleNames[currentUser.role] || currentUser.role;
+
+      const canEdit = ['owner', 'admin'].includes(currentUser.role);
+      const isOwner = currentUser.role === 'owner';
+
+      document.getElementById('nav-register').classList.toggle('hidden', !canEdit);
+      document.getElementById('nav-access').classList.toggle('hidden', !isOwner);
+      document.getElementById('th-actions').classList.toggle('hidden', !canEdit);
+
+      loadStaff();
+      if (isOwner) loadUsers();
+    }
+
+    function logout() {
+      token = null;
+      currentUser = null;
+      localStorage.removeItem('staff_token');
+      showAuthScreen();
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', logout);
+    document.getElementById('btn-pending-logout').addEventListener('click', logout);
+    document.getElementById('btn-recheck').addEventListener('click', async () => {
+      try {
+        const { user } = await api('/api/auth/me');
+        currentUser = user;
+        renderSessionState();
+        showToast('Estado verificado.');
+      } catch {
+        logout();
+      }
+    });
+
+    // NAVEGACIÓN
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.view === 'form' && !document.getElementById('staff-id').value) {
+          resetStaffForm();
+        }
+        switchView(btn.dataset.view);
+      });
+    });
+
+    // CENSO DE STAFF
+    async function loadStaff() {
+      try {
+        staffList = await api('/api/staff');
+        renderStats();
+        renderStaffTable();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderStats() {
+      document.getElementById('stat-total').textContent = staffList.length;
+      document.getElementById('stat-operativo').textContent = staffList.filter((s) => s.status === 'Operativo').length;
+      document.getElementById('stat-ausencia').textContent = staffList.filter((s) => s.status === 'Ausencia').length;
+      document.getElementById('stat-bajo').textContent = staffList.filter((s) => s.status === 'Bajo Rendimiento').length;
+      document.getElementById('stat-inactivo').textContent = staffList.filter((s) => s.status === 'Inactivo').length;
+    }
+
+    function getFilteredStaff() {
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const fRank = document.getElementById('filter-rank').value;
+      const fEnc = document.getElementById('filter-encargado').value;
+      const fPrin = document.getElementById('filter-principal').value;
+      const fSub = document.getElementById('filter-subrango').value;
+      const fStatus = document.getElementById('filter-status').value;
+
+      const filtered = staffList.filter((s) => {
+        if (q && !s.name.toLowerCase().includes(q) && !s.discord_id.toLowerCase().includes(q)) return false;
+        if (fRank && s.rank !== fRank) return false;
+        if (fEnc && s.encargado_de !== fEnc) return false;
+        if (fPrin && s.principal_de !== fPrin) return false;
+        if (fSub && !s.subrangos.includes(fSub)) return false;
+        if (fStatus && s.status !== fStatus) return false;
+        return true;
+      });
+
+      return filtered.sort((a, b) => {
+        const diff = a.rank_level - b.rank_level;
+        if (diff !== 0) return sortAsc ? diff : -diff;
+        return a.name.localeCompare(b.name);
+      });
+    }
+
+    function getRankClass(level) {
+      if (level === 7) return 'rank-top';
+      if (level >= 5) return 'rank-admin';
+      return 'rank-mod';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStaffTable() {
+      const tbody = document.getElementById('staff-tbody');
+      const rows = getFilteredStaff();
+      const canEdit = ['owner', 'admin'].includes(currentUser.role);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${canEdit ? 8 : 7}" class="empty-cell">No hay miembros que coincidan con los filtros.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((s) => {
+          const subHtml = s.subrangos.length
+            ? `<div class="chip-list">${s.subrangos.map((sr) => `<span class="chip">${escapeHtml(sr)}</span>`).join('')}</div>`
+            : '<span class="muted">Ninguno</span>';
+
+          const statusKey = s.status.split(' ')[0];
+          const statusHtml = canEdit
+            ? `<select class="status-select status-${statusKey}" onchange="changeStaffStatus(${s.id}, this.value)">
+                 ${config.statusOptions
+                   .map((st) => `<option value="${st}" ${st === s.status ? 'selected' : ''}>${st}</option>`)
+                   .join('')}
+               </select>`
+            : `<span class="pill status-${statusKey}">${escapeHtml(s.status)}</span>`;
+
+          const actionsHtml = canEdit
+            ? `<td>
+                 <div class="action-group">
+                   <button class="btn btn-secondary btn-sm" onclick="editStaff(${s.id})">Editar</button>
+                   <button class="btn btn-danger btn-sm" onclick="deleteStaff(${s.id}, '${escapeHtml(s.name)}')">Eliminar</button>
+                 </div>
+               </td>`
+            : '';
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(s.name)}</strong><br/>
+                <span class="discord-copy" title="Clic para copiar ID" onclick="copyText('${escapeHtml(s.discord_id)}')">
+                  ${escapeHtml(s.discord_id)}
+                </span>
+              </td>
+              <td><span class="pill ${getRankClass(s.rank_level)}">${s.rank_level}. ${escapeHtml(s.rank)}</span></td>
+              <td>${s.encargado_de !== 'Ninguno' ? escapeHtml(s.encargado_de) : '<span class="muted">Ninguno</span>'}</td>
+              <td>${s.principal_de !== 'Ninguno' ? escapeHtml(s.principal_de) : '<span class="muted">Ninguno</span>'}</td>
+              <td>${subHtml}</td>
+              <td>${statusHtml}</td>
+              <td class="notes-cell">${escapeHtml(s.notes || '—')}</td>
+              ${actionsHtml}
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    window.copyText = (text) => {
+      navigator.clipboard.writeText(text);
+      showToast(`ID copiado: ${text}`);
+    };
+
+    window.changeStaffStatus = async (id, status) => {
+      try {
+        await api(`/api/staff/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        });
+        showToast(`Estado actualizado a: ${status}`);
+      } catch (err) {
+        showToast(err.message);
+        loadStaff();
+      }
+    };
+
+    window.editStaff = (id) => {
+      const member = staffList.find((s) => s.id === id);
+      if (!member) return;
+
+      document.getElementById('staff-id').value = member.id;
+      document.getElementById('staff-name').value = member.name;
+      document.getElementById('staff-discord').value = member.discord_id;
+      document.getElementById('staff-rank').value = member.rank;
+      document.getElementById('staff-status').value = member.status;
+      document.getElementById('staff-encargado').value = member.encargado_de;
+      document.getElementById('staff-principal').value = member.principal_de;
+      document.getElementById('staff-notes').value = member.notes || '';
+
+      document.querySelectorAll('#staff-subrangos-box input[type="checkbox"]').forEach((cb) => {
+        cb.checked = member.subrangos.includes(cb.value);
+      });
+
+      document.getElementById('staff-form-title').textContent = `Editando a ${member.name}`;
+      document.getElementById('btn-save-staff').textContent = 'Actualizar Cambios';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      switchView('form');
+    };
+
+    window.deleteStaff = async (id, name) => {
+      if (!confirm(`¿Seguro que deseas eliminar a ${name} del censo?`)) return;
+      try {
+        await api(`/api/staff/${id}`, { method: 'DELETE' });
+        showToast(`${name} eliminado del censo.`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    function resetStaffForm() {
+      document.getElementById('staff-form').reset();
+      document.getElementById('staff-id').value = '';
+      document.getElementById('staff-form-title').textContent = 'Registrar Nuevo Miembro del Staff';
+      document.getElementById('btn-save-staff').textContent = 'Guardar en el Censo';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+    }
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+      resetStaffForm();
+      switchView('censo');
+    });
+
+    document.getElementById('staff-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('staff-id').value;
+      const subrangos = Array.from(
+        document.querySelectorAll('#staff-subrangos-box input[type="checkbox"]:checked')
+      ).map((cb) => cb.value);
+
+      const payload = {
+        name: document.getElementById('staff-name').value.trim(),
+        discord_id: document.getElementById('staff-discord').value.trim(),
+        rank: document.getElementById('staff-rank').value,
+        status: document.getElementById('staff-status').value,
+        encargado_de: document.getElementById('staff-encargado').value,
+        principal_de: document.getElementById('staff-principal').value,
+        subrangos,
+        notes: document.getElementById('staff-notes').value.trim()
+      };
+
+      try {
+        if (id) {
+          await api(`/api/staff/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('Miembro actualizado correctamente.');
+        } else {
+          await api('/api/staff', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Miembro registrado en el censo.');
+        }
+        resetStaffForm();
+        switchView('censo');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
+      .forEach((id) => document.getElementById(id).addEventListener('input', renderStaffTable));
+
+    document.getElementById('btn-sort').addEventListener('click', (e) => {
+      sortAsc = !sortAsc;
+      e.target.textContent = sortAsc ? '⬆️ Menor a Mayor' : '⬇️ Mayor a Menor';
+      renderStaffTable();
+    });
+
+    // GESTIÓN DE ACCESOS (OWNER)
+    async function loadUsers() {
+      try {
+        usersList = await api('/api/users');
+        const pendingCount = usersList.filter((u) => u.role === 'pendiente').length;
+        const badge = document.getElementById('pending-badge');
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+
+        const roleLabels = {
+          owner: '👑 Propietario',
+          admin: '✅ Admin (Edita Censo)',
+          lector: '👁️ Solo Lectura',
+          pendiente: '⏳ Pendiente',
+          rechazado: '🚫 Bloqueado'
+        };
+
+        const tbody = document.getElementById('users-tbody');
+        tbody.innerHTML = usersList
+          .map((u) => {
+            const actions =
+              u.role === 'owner'
+                ? '<span class="muted">Cuenta principal</span>'
+                : `<div class="action-group">
+                     <button class="btn btn-success btn-sm" onclick="setUserRole(${u.id}, 'admin')">Dar Admin</button>
+                     <button class="btn btn-secondary btn-sm" onclick="setUserRole(${u.id}, 'lector')">Solo Lectura</button>
+                     <button class="btn btn-warning btn-sm" onclick="setUserRole(${u.id}, 'rechazado')">Bloquear</button>
+                     <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id}, '${escapeHtml(u.name)}')">Eliminar</button>
+                   </div>`;
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(u.name)}</strong></td>
+                <td><span class="discord-copy" onclick="copyText('${escapeHtml(u.discord_id)}')">${escapeHtml(u.discord_id)}</span></td>
+                <td>${roleLabels[u.role] || u.role}</td>
+                <td>${actions}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    window.setUserRole = async (id, role) => {
+      try {
+        await api(`/api/users/${id}/role`, {
+          method: 'PATCH',
+          body: JSON.stringify({ role })
+        });
+        showToast('Permiso actualizado.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    window.deleteUser = async (id, name) => {
+      if (!confirm(`¿Eliminar la cuenta de ${name}?`)) return;
+      try {
+        await api(`/api/users/${id}`, { method: 'DELETE' });
+        showToast('Cuenta eliminada.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    // TIEMPO REAL (SOCKET.IO)
+    socket.on('staff:updated', () => {
+      if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
+        loadStaff();
+      }
+    });
+
+    socket.on('users:updated', () => {
+      if (currentUser && currentUser.role === 'owner') {
+        loadUsers();
+      }
+    });
+
+    socket.on('user:roleChanged', ({ userId, role }) => {
+      if (currentUser && currentUser.id === userId) {
+        if (role === 'deleted') {
+          logout();
+          showToast('Tu cuenta fue eliminada por el Propietario.');
+        } else {
+          currentUser.role = role;
+          renderSessionState();
+          showToast('Tus permisos han sido actualizados.');
+        }
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
