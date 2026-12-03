@@ -3,20 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Origen RP · Censo General de Staff</title>
+  <title>STAFF ORIGEN ROLEPLAY · Censo General</title>
   <link rel="icon" type="image/png" href="/logo.png" />
   <style>
     :root {
-      --bg: #07090e;
-      --surface: rgba(17, 22, 34, 0.92);
-      --surface-solid: #111622;
-      --surface-2: #192133;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #e11d48;
-      --accent-2: #38bdf8;
+      --bg: #08050b;
+      --bg-2: #0f0a14;
+      --surface: rgba(18, 12, 22, 0.92);
+      --surface-solid: #120c16;
+      --surface-2: #1c1322;
+      --input-bg: #0b070e;
+      --border: rgba(244, 114, 182, 0.16);
+      --border-strong: rgba(244, 114, 182, 0.45);
+      --text: #f8fafc;
+      --muted: #a196ad;
+      --pink: #ec4899;
+      --pink-bright: #f472b6;
+      --pink-deep: #db2777;
+      --pink-grad: linear-gradient(90deg, #f43f5e 0%, #ec4899 50%, #db2777 100%);
       --green: #10b981;
       --yellow: #f59e0b;
       --orange: #f97316;
@@ -32,8 +36,9 @@
 
     body {
       background:
-        radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.16), transparent 40%),
-        radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 20% -5%, rgba(236, 72, 153, 0.2), transparent 42%),
+        radial-gradient(circle at 82% 10%, rgba(219, 39, 119, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 105%, rgba(190, 24, 93, 0.14), transparent 45%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -43,119 +48,282 @@
     .muted { color: var(--muted); font-size: 0.85rem; }
     .text-center { text-align: center; }
 
-    /* AUTH & PENDING */
-    .auth-wrapper {
-      min-height: 100vh;
+    /* LÍNEA SUPERIOR ROSA NEÓN */
+    .neon-top-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #9d174d, #f472b6, #ec4899, #f472b6, #9d174d);
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.85);
+      z-index: 100;
+    }
+
+    /* CABECERA COMPARTIDA ESTILO ORIGEN ROLEPLAY */
+    .brand-header {
+      background: rgba(11, 7, 14, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 2px;
+      z-index: 40;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-logo-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #f472b6, #db2777);
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #0b070e;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title .pink-word { color: var(--pink-bright); }
+    .brand-title .sub-word { font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.1em; }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* RELOJES EN TIEMPO REAL */
+    .clocks-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(8, 5, 11, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+
+    .clock-chip {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .clock-chip span.cc { color: #cbd5e1; font-size: 0.72rem; }
+    .clock-mx .ct { color: #4ade80; }
+    .clock-ar .ct { color: #38bdf8; }
+    .clock-es .ct { color: #facc15; }
+    .clock-us .ct { color: #c084fc; }
+
+    /* SUBBARRA DE NAVEGACIÓN */
+    .subnav-bar {
+      background: rgba(15, 10, 20, 0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.18s;
+    }
+
+    .nav-btn:hover { color: var(--text); background: rgba(244, 114, 182, 0.07); }
+
+    .nav-btn.active {
+      background: rgba(236, 72, 153, 0.15);
+      color: #fbcfe8;
+      border-color: rgba(244, 114, 182, 0.5);
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.18);
+    }
+
+    .badge-count {
+      background: var(--pink);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .role-tag {
+      font-size: 0.7rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      font-weight: 700;
+      background: rgba(236, 72, 153, 0.2);
+      color: #f9a8d4;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    /* AUTH & PENDING */
+    .auth-page {
+      min-height: calc(100vh - 76px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
     }
 
     .auth-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       background: var(--surface);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 114, 182, 0.24);
       border-radius: 20px;
-      padding: 32px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      padding: 34px 30px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(236, 72, 153, 0.08);
+    }
+
+    .auth-logo-wrap {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #f472b6, #db2777);
+      box-shadow: 0 0 26px rgba(236, 72, 153, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #0b070e;
     }
 
     .auth-header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .auth-header h1 {
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       margin-bottom: 6px;
     }
 
     .auth-header p {
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
     }
 
-    .logo-img-lg {
-      width: 82px;
-      height: 82px;
-      object-fit: cover;
-      border-radius: 18px;
-      margin: 0 auto 14px;
-      display: block;
-      border: 1px solid rgba(225, 29, 72, 0.5);
-      box-shadow: 0 0 24px rgba(225, 29, 72, 0.28);
-    }
-
-    .logo-img-sm {
-      width: 40px;
-      height: 40px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid rgba(225, 29, 72, 0.45);
-    }
-
-    .logo-badge {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 14px;
-      border-radius: 16px;
-      background: rgba(225, 29, 72, 0.16);
-      border: 1px solid rgba(225, 29, 72, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.7rem;
-    }
-
-    .logo-badge.warning {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(7, 9, 14, 0.85);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      border: 1px solid var(--border);
-    }
-
-    .auth-tab {
-      border: none;
-      background: transparent;
+    .auth-toggle-line {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.83rem;
       color: var(--muted);
-      padding: 10px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: 0.2s;
     }
 
-    .auth-tab.active {
-      background: linear-gradient(135deg, #be123c, #e11d48);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+    .auth-toggle-line button {
+      background: none;
+      border: none;
+      color: var(--pink-bright);
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 4px;
     }
+
+    .auth-toggle-line button:hover { text-decoration: underline; }
 
     .auth-note {
-      margin-top: 16px;
-      font-size: 0.8rem;
+      margin-top: 18px;
+      font-size: 0.77rem;
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(236, 72, 153, 0.05);
       border: 1px solid var(--border);
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 10px;
       line-height: 1.45;
+      text-align: center;
     }
 
     .pending-info {
-      background: rgba(7, 9, 14, 0.75);
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -178,16 +346,23 @@
     }
 
     .form-group label {
-      font-size: 0.84rem;
-      color: #cbd5e1;
+      font-size: 0.82rem;
+      color: #e2d9eb;
       font-weight: 600;
     }
 
+    .section-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: -4px;
+      margin-bottom: 4px;
+    }
+
     input, select, textarea {
-      background: rgba(7, 9, 14, 0.85);
+      background: var(--input-bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 13px;
+      padding: 11px 13px;
       border-radius: 10px;
       font-size: 0.9rem;
       outline: none;
@@ -195,18 +370,18 @@
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+      border-color: var(--pink-bright);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
     }
 
     .error-msg {
       color: #fca5a5;
-      background: rgba(239, 68, 68, 0.12);
+      background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(239, 68, 68, 0.4);
       padding: 9px 12px;
       border-radius: 10px;
-      font-size: 0.85rem;
-      margin-bottom: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
     }
 
     /* BUTTONS */
@@ -215,8 +390,8 @@
       padding: 10px 16px;
       border-radius: 10px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
+      font-weight: 700;
+      font-size: 0.85rem;
       transition: 0.18s;
       display: inline-flex;
       align-items: center;
@@ -225,29 +400,29 @@
     }
 
     .btn:hover { transform: translateY(-1px); }
-    .btn-full { width: 100%; }
+    .btn-full { width: 100%; padding: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
 
     .btn-primary {
-      background: linear-gradient(135deg, #be123c, #e11d48);
+      background: var(--pink-grad);
       color: #fff;
-      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.28);
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
     }
     .btn-primary:hover { filter: brightness(1.08); }
 
-    .btn-blue {
-      background: rgba(14, 165, 233, 0.16);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.45);
+    .btn-pink-soft {
+      background: rgba(236, 72, 153, 0.16);
+      color: #fbcfe8;
+      border-color: rgba(244, 114, 182, 0.45);
     }
-    .btn-blue:hover { background: rgba(14, 165, 233, 0.28); }
+    .btn-pink-soft:hover { background: rgba(236, 72, 153, 0.28); }
 
     .btn-secondary {
       background: var(--surface-2);
       color: var(--text);
       border-color: var(--border);
     }
-    .btn-secondary:hover { border-color: rgba(148, 163, 184, 0.45); }
+    .btn-secondary:hover { border-color: var(--border-strong); }
 
     .btn-success {
       background: rgba(16, 185, 129, 0.16);
@@ -268,118 +443,9 @@
       border-color: rgba(239, 68, 68, 0.45);
     }
 
-    /* TOPBAR */
-    .topbar {
-      background: rgba(13, 17, 27, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 26px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .topbar-left h2 {
-      font-size: 1.06rem;
-      letter-spacing: -0.01em;
-    }
-
-    .live-indicator {
-      font-size: 0.74rem;
-      color: #6ee7b7;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 8px 15px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      transition: 0.18s;
-    }
-
-    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
-
-    .nav-btn.active {
-      background: rgba(56, 189, 248, 0.13);
-      color: #bae6fd;
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
-    }
-
-    .badge-count {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.86rem;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .role-tag {
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      font-weight: 700;
-      background: rgba(225, 29, 72, 0.2);
-      color: #fda4af;
-      border: 1px solid rgba(225, 29, 72, 0.45);
-    }
-
     /* MAIN */
     .container {
-      max-width: 1480px;
+      max-width: 1500px;
       margin: 0 auto;
       padding: 24px;
     }
@@ -394,7 +460,7 @@
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
@@ -408,27 +474,43 @@
       position: absolute;
       inset: 0 0 auto 0;
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.6), transparent);
+      background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.7), transparent);
     }
 
-    .stat-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    .stat-label { color: var(--muted); font-size: 0.79rem; font-weight: 600; }
     .stat-card strong { font-size: 1.7rem; letter-spacing: -0.02em; }
     .stat-ok strong { color: var(--green); }
     .stat-warn strong { color: var(--yellow); }
     .stat-low strong { color: var(--orange); }
-    .stat-promo strong { color: #38bdf8; }
+    .stat-promo strong { color: var(--pink-bright); }
 
-    .toolbar {
-      display: grid;
-      grid-template-columns: 1.8fr repeat(5, 1fr) auto auto;
-      gap: 10px;
+    /* BARRA DE BÚSQUEDA Y FILTROS */
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    @media (max-width: 1200px) {
-      .toolbar {
-        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      }
+    .search-row-top {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+    }
+
+    .search-row-filters {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 1100px) {
+      .search-row-top { grid-template-columns: 1fr; }
+      .search-row-filters { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
     }
 
     .table-card, .form-card {
@@ -436,7 +518,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
     }
 
     .card-header, .form-card-header {
@@ -446,52 +528,64 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(236, 72, 153, 0.04);
     }
 
     .form-card form { padding: 22px; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 16px;
     }
 
-    /* SELECTORES MÚLTIPLES TIPO CHIPS CON COLOR */
-    .multi-picker {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      background: rgba(7, 9, 14, 0.55);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 12px;
+    /* SELECTORES EN TARJETAS DE COLORES ESTILO DISCORD/PANEL */
+    .cards-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
     }
 
-    .pick-chip {
-      display: inline-flex;
+    @media (max-width: 720px) {
+      .cards-picker { grid-template-columns: 1fr; }
+    }
+
+    .pick-card {
+      display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 0.83rem;
-      font-weight: 600;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--chip-border, var(--border));
+      background: var(--chip-bg, rgba(255, 255, 255, 0.03));
+      color: var(--chip-color, var(--text));
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       user-select: none;
+      opacity: 0.72;
       transition: 0.16s;
     }
 
-    .pick-chip input { display: none; }
-
-    .pick-chip.selected {
-      color: var(--chip-color, #fff);
-      border-color: var(--chip-border, #38bdf8);
-      background: var(--chip-bg, rgba(56, 189, 248, 0.18));
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
+    .pick-card:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
     }
+
+    .pick-card.selected {
+      opacity: 1;
+      box-shadow: 0 0 0 1px var(--chip-border), 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .pick-card input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--pink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pick-card .emoji-ico { font-size: 1.05rem; }
 
     /* TABLA */
     .table-responsive { overflow-x: auto; }
@@ -510,17 +604,17 @@
     }
 
     th {
-      background: rgba(25, 33, 51, 0.85);
-      color: #cbd5e1;
+      background: rgba(28, 19, 34, 0.9);
+      color: #f5d0fe;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       white-space: nowrap;
     }
 
     tbody tr { transition: background 0.15s; }
-    tbody tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    tbody tr:hover td { background: rgba(236, 72, 153, 0.05); }
 
     .empty-cell {
       text-align: center;
@@ -529,36 +623,36 @@
     }
 
     .staff-name-link {
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
     }
 
-    .staff-name-link:hover { color: #7dd3fc; text-decoration: underline; }
+    .staff-name-link:hover { color: var(--pink-bright); text-decoration: underline; }
 
     .discord-copy {
       display: inline-block;
       margin-top: 4px;
       font-family: 'Consolas', monospace;
       font-size: 0.75rem;
-      color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #f9a8d4;
+      background: rgba(236, 72, 153, 0.12);
+      border: 1px solid rgba(244, 114, 182, 0.32);
       padding: 2px 7px;
       border-radius: 6px;
       cursor: pointer;
     }
 
-    .discord-copy:hover { background: rgba(14, 165, 233, 0.26); }
+    .discord-copy:hover { background: rgba(236, 72, 153, 0.25); }
 
     .join-meta {
       margin-top: 5px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
-    /* BADGES DE RANGO ESTILO DISCORD CON CONTORNO */
+    /* BADGES DE RANGO ESTILO DISCORD */
     .discord-role-badge {
       display: inline-flex;
       align-items: center;
@@ -571,7 +665,7 @@
       border: 1.5px solid var(--r-border, #38bdf8);
       background: var(--r-bg, rgba(56, 189, 248, 0.15));
       color: var(--r-color, #e0f2fe);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.1);
     }
 
     .promo-box {
@@ -612,7 +706,7 @@
     .progress-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      background: linear-gradient(90deg, #db2777, #f472b6);
     }
 
     .progress-fill.ready {
@@ -664,8 +758,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 11, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(6, 3, 10, 0.82);
+      backdrop-filter: blur(7px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -675,13 +769,13 @@
 
     .modal-card {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface-solid);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(244, 114, 182, 0.42);
       border-radius: 18px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.8);
     }
 
     .modal-header {
@@ -711,7 +805,7 @@
     }
 
     .dossier-box {
-      background: rgba(7, 9, 14, 0.65);
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -725,8 +819,8 @@
     }
 
     .feedback-form-box {
-      background: rgba(56, 189, 248, 0.05);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(236, 72, 153, 0.06);
+      border: 1px solid rgba(244, 114, 182, 0.3);
       border-radius: 14px;
       padding: 14px;
     }
@@ -738,7 +832,7 @@
     }
 
     .feedback-item {
-      background: rgba(7, 9, 14, 0.7);
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
@@ -756,7 +850,7 @@
     .feedback-comment {
       font-size: 0.88rem;
       line-height: 1.5;
-      color: #e2e8f0;
+      color: #f1e8f7;
       white-space: pre-wrap;
     }
 
@@ -765,11 +859,11 @@
       bottom: 22px;
       right: 22px;
       background: var(--surface-2);
-      border: 1px solid var(--accent-2);
+      border: 1px solid var(--pink-bright);
       color: #fff;
       padding: 12px 18px;
       border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
       z-index: 120;
       font-size: 0.86rem;
       font-weight: 600;
@@ -777,19 +871,41 @@
   </style>
 </head>
 <body>
-  <!-- LOGIN / REGISTRO -->
-  <section id="auth-screen" class="auth-wrapper">
-    <div class="auth-card">
-      <div class="auth-header">
-        <img src="/logo.png" alt="Origen RP" class="logo-img-lg" onerror="this.style.display='none'; document.getElementById('auth-fallback-logo').classList.remove('hidden');" />
-        <div id="auth-fallback-logo" class="logo-badge hidden">🛡️</div>
-        <h1>Censo General de Staff</h1>
-        <p>Gestión de jerarquía, tiempos de ascenso y feedbacks</p>
-      </div>
+  <div class="neon-top-line"></div>
 
-      <div class="auth-tabs">
-        <button id="tab-login" class="auth-tab active" type="button">Iniciar Sesión</button>
-        <button id="tab-register" class="auth-tab" type="button">Crear Cuenta</button>
+  <!-- CABECERA SUPERIOR GLOBAL -->
+  <header class="brand-header">
+    <div class="brand-left">
+      <div class="brand-logo-ring">
+        <img src="/logo.png" alt="Origen RP" onerror="this.style.display='none';" />
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>STAFF</span>
+          <span class="pink-word">ORIGEN</span>
+          <span class="sub-word">ROLEPLAY</span>
+        </div>
+        <div class="brand-sub">Control Administrativo de Censo, Jerarquía, Ascensos, Encargados y Feedbacks</div>
+      </div>
+    </div>
+
+    <div class="clocks-bar" title="Horarios en tiempo real">
+      <div class="clock-chip clock-mx"><span class="cc">MX</span><span class="ct" data-tz="America/Mexico_City">--:--:--</span></div>
+      <div class="clock-chip clock-ar"><span class="cc">AR</span><span class="ct" data-tz="America/Argentina/Buenos_Aires">--:--:--</span></div>
+      <div class="clock-chip clock-es"><span class="cc">ES</span><span class="ct" data-tz="Europe/Madrid">--:--:--</span></div>
+      <div class="clock-chip clock-us"><span class="cc">US</span><span class="ct" data-tz="America/New_York">--:--:--</span></div>
+    </div>
+  </header>
+
+  <!-- PANTALLA LOGIN / REGISTRO -->
+  <section id="auth-screen" class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <img src="/logo.png" alt="Logo" onerror="this.style.display='none';" />
+      </div>
+      <div class="auth-header">
+        <h1 id="auth-heading">ACCESO STAFF ORIGEN</h1>
+        <p id="auth-subheading">Autenticación de administradores, moderadores y directivos</p>
       </div>
 
       <form id="auth-form">
@@ -805,27 +921,32 @@
 
         <div class="form-group">
           <label for="auth-password">Contraseña</label>
-          <input type="password" id="auth-password" placeholder="Mínimo 6 caracteres" required />
+          <input type="password" id="auth-password" placeholder="••••••••" required />
         </div>
 
         <p id="auth-error" class="error-msg hidden"></p>
 
         <button id="auth-submit" type="submit" class="btn btn-primary btn-full">
-          Entrar al Panel
+          INGRESAR
         </button>
       </form>
 
+      <div class="auth-toggle-line">
+        <span id="auth-toggle-text">¿No tienes cuenta?</span>
+        <button id="auth-toggle-btn" type="button">Regístrate</button>
+      </div>
+
       <div class="auth-note">
-        La primera cuenta registrada obtiene el rol de <strong>Propietario Principal</strong>. Las demás cuentas quedan en espera hasta que las autorices manualmente.
+        La primera cuenta registrada obtiene automáticamente el rol de <strong>Propietario Principal</strong>. Las demás requieren aprobación manual.
       </div>
     </div>
   </section>
 
   <!-- PANTALLA PENDIENTE / BLOQUEADA -->
-  <section id="pending-screen" class="auth-wrapper hidden">
+  <section id="pending-screen" class="auth-page hidden">
     <div class="auth-card text-center">
-      <div id="pending-icon" class="logo-badge warning">⏳</div>
-      <h1 id="pending-title">Acceso Pendiente de Aprobación</h1>
+      <div id="pending-icon" style="font-size:2.4rem; margin-bottom:10px;">⏳</div>
+      <h1 id="pending-title" style="font-size:1.25rem; margin-bottom:8px;">ACCESO PENDIENTE DE APROBACIÓN</h1>
       <p id="pending-desc" class="muted">
         Tu cuenta fue creada correctamente. Espera a que el Propietario Principal apruebe tu acceso.
       </p>
@@ -841,33 +962,24 @@
   </section>
 
   <!-- PANEL PRINCIPAL -->
-  <div id="app-screen" class="app-layout hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <img src="/logo.png" alt="Logo" class="logo-img-sm" onerror="this.style.display='none'; document.getElementById('nav-fallback-logo').classList.remove('hidden');" />
-        <span id="nav-fallback-logo" class="hidden" style="font-size:1.5rem;">🛡️</span>
-        <div>
-          <h2>Origen RP · Censo de Staff</h2>
-          <span class="live-indicator"><span class="dot"></span> Sincronizado en tiempo real</span>
-        </div>
-      </div>
-
-      <nav class="nav-tabs">
+  <div id="app-screen" class="hidden">
+    <nav class="subnav-bar">
+      <div class="nav-tabs">
         <button class="nav-btn active" data-view="censo">📋 Censo General</button>
         <button class="nav-btn hidden" id="nav-register" data-view="form">➕ Registrar Staff</button>
         <button class="nav-btn hidden" id="nav-access" data-view="access">
           🔐 Gestión de Accesos <span id="pending-badge" class="badge-count hidden">0</span>
         </button>
-      </nav>
+      </div>
 
-      <div class="topbar-right">
+      <div class="user-area">
         <div class="user-pill">
           <strong id="user-name"></strong>
           <span id="user-role" class="role-tag"></span>
         </div>
         <button id="btn-logout" class="btn btn-secondary btn-sm">Salir</button>
       </div>
-    </header>
+    </nav>
 
     <main class="container">
       <!-- VISTA 1: CENSO GENERAL -->
@@ -895,15 +1007,24 @@
           </div>
         </div>
 
-        <div class="toolbar">
-          <input type="text" id="filter-search" placeholder="🔍 Buscar por nombre o ID de Discord..." />
-          <select id="filter-rank"><option value="">Todos los rangos</option></select>
-          <select id="filter-encargado"><option value="">Todos (Encargado de)</option></select>
-          <select id="filter-principal"><option value="">Todos (Principal de)</option></select>
-          <select id="filter-subrango"><option value="">Todos los subrangos</option></select>
-          <select id="filter-status"><option value="">Todos los estados</option></select>
-          <button id="btn-only-ready" class="btn btn-secondary" type="button">🚀 Ascensos</button>
-          <button id="btn-sort" class="btn btn-secondary" type="button">⬆️ Menor a Mayor</button>
+        <div class="search-panel">
+          <div class="search-row-top">
+            <input
+              type="text"
+              id="filter-search"
+              placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango (ej. ilegales, vehiculo, dar roles, ventas)..."
+            />
+            <button id="btn-only-ready" class="btn btn-secondary" type="button">🚀 Ascensos</button>
+            <button id="btn-sort" class="btn btn-secondary" type="button">⬆️ Menor a Mayor</button>
+            <button id="btn-clear-filters" class="btn btn-pink-soft" type="button">✖ Limpiar</button>
+          </div>
+          <div class="search-row-filters">
+            <select id="filter-rank"><option value="">Todos los rangos</option></select>
+            <select id="filter-encargado"><option value="">Todos (Encargado de)</option></select>
+            <select id="filter-principal"><option value="">Todos (Principal de)</option></select>
+            <select id="filter-subrango"><option value="">Todos los subrangos</option></select>
+            <select id="filter-status"><option value="">Todos los estados</option></select>
+          </div>
         </div>
 
         <div class="table-card">
@@ -914,7 +1035,7 @@
                   <th>Staff / Ingreso</th>
                   <th>Rango &amp; Tiempo de Ascenso</th>
                   <th>Encargado / Principal</th>
-                  <th>Subrangos</th>
+                  <th>Subrangos / Permisos</th>
                   <th>Estado</th>
                   <th>Feedbacks y Acciones</th>
                 </tr>
@@ -971,18 +1092,21 @@
             </div>
 
             <div class="form-group">
-              <label>📌 Encargado de (puedes elegir varios o ninguno)</label>
-              <div id="picker-encargado" class="multi-picker"></div>
+              <label>📌 Encargado de</label>
+              <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
+              <div id="picker-encargado" class="cards-picker"></div>
             </div>
 
             <div class="form-group">
-              <label>👑 Principal de los Encargados (puedes elegir varios o ninguno)</label>
-              <div id="picker-principal" class="multi-picker"></div>
+              <label>👑 Principal de los Encargados</label>
+              <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
+              <div id="picker-principal" class="cards-picker"></div>
             </div>
 
             <div class="form-group">
-              <label>⚙️ Subrangos (puedes elegir varios o ninguno)</label>
-              <div id="picker-subrangos" class="multi-picker"></div>
+              <label>⚙️ Permisos o funciones adicionales (Subrangos)</label>
+              <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
+              <div id="picker-subrangos" class="cards-picker"></div>
             </div>
 
             <div class="form-group">
@@ -1038,9 +1162,9 @@
       <div class="modal-body">
         <div class="dossier-grid" id="modal-dossier-info"></div>
 
-        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); padding:12px 14px; border-radius:12px;">
+        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(236,72,153,0.1); border:1px solid rgba(244,114,182,0.4); padding:12px 14px; border-radius:12px;">
           <div id="modal-promote-text" style="font-size:0.86rem;"></div>
-          <button id="btn-modal-promote" class="btn btn-success btn-sm" type="button">🚀 Ascender Ahora</button>
+          <button id="btn-modal-promote" class="btn btn-primary btn-sm" type="button">🚀 Ascender Ahora</button>
         </div>
 
         <div id="modal-notes-box" class="dossier-box hidden">
@@ -1094,6 +1218,33 @@
     const appScreen = document.getElementById('app-screen');
     const toastEl = document.getElementById('toast');
 
+    // RELOJES MUNDIALES EN VIVO
+    function updateWorldClocks() {
+      const now = new Date();
+      document.querySelectorAll('[data-tz]').forEach((el) => {
+        try {
+          el.textContent = new Intl.DateTimeFormat('es-MX', {
+            timeZone: el.dataset.tz,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).format(now);
+        } catch {
+          el.textContent = '--:--:--';
+        }
+      });
+    }
+    updateWorldClocks();
+    setInterval(updateWorldClocks, 1000);
+
+    function normalizeSearch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
     function todayLocalISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1133,15 +1284,7 @@
       const daysJoined = daysBetween(member.joined_at);
 
       if (!rankMeta.weeksToPromote) {
-        return {
-          rankMeta,
-          daysInRank,
-          daysJoined,
-          requiredDays: 0,
-          pct: 100,
-          isReady: false,
-          isMax: true
-        };
+        return { rankMeta, daysInRank, daysJoined, requiredDays: 0, pct: 100, isReady: false, isMax: true };
       }
 
       const requiredDays = rankMeta.weeksToPromote * 7;
@@ -1200,16 +1343,20 @@
       }
     }
 
-    function buildMultiPicker(containerId, metaList) {
+    function buildCardPicker(containerId, metaList) {
       const box = document.getElementById(containerId);
       box.innerHTML = '';
       metaList.forEach((item) => {
         const label = document.createElement('label');
-        label.className = 'pick-chip';
+        label.className = 'pick-card';
         label.style.setProperty('--chip-color', item.color);
         label.style.setProperty('--chip-border', item.border);
         label.style.setProperty('--chip-bg', item.bg);
-        label.innerHTML = `<input type="checkbox" value="${escapeHtml(item.name)}" /> <span>${item.emoji} ${escapeHtml(item.name)}</span>`;
+        label.innerHTML = `
+          <input type="checkbox" value="${escapeHtml(item.name)}" />
+          <span class="emoji-ico">${item.emoji}</span>
+          <span>${escapeHtml(item.name)}</span>
+        `;
         const cb = label.querySelector('input');
         cb.addEventListener('change', () => label.classList.toggle('selected', cb.checked));
         box.appendChild(label);
@@ -1217,7 +1364,7 @@
     }
 
     function setPickerValues(containerId, selectedArray) {
-      document.querySelectorAll(`#${containerId} .pick-chip`).forEach((label) => {
+      document.querySelectorAll(`#${containerId} .pick-card`).forEach((label) => {
         const cb = label.querySelector('input');
         const active = selectedArray.includes(cb.value);
         cb.checked = active;
@@ -1251,23 +1398,28 @@
       fillSelect('filter-subrango', config.subrangosMeta, 'Todos los subrangos');
       fillSelect('filter-status', config.statusMeta, 'Todos los estados');
 
-      buildMultiPicker('picker-encargado', config.encargadoMeta);
-      buildMultiPicker('picker-principal', config.principalMeta);
-      buildMultiPicker('picker-subrangos', config.subrangosMeta);
+      buildCardPicker('picker-encargado', config.encargadoMeta);
+      buildCardPicker('picker-principal', config.principalMeta);
+      buildCardPicker('picker-subrangos', config.subrangosMeta);
     }
 
     // AUTENTICACIÓN
-    document.getElementById('tab-login').addEventListener('click', () => setAuthMode('login'));
-    document.getElementById('tab-register').addEventListener('click', () => setAuthMode('register'));
+    document.getElementById('auth-toggle-btn').addEventListener('click', () => {
+      setAuthMode(authMode === 'login' ? 'register' : 'login');
+    });
 
     function setAuthMode(mode) {
       authMode = mode;
-      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-      document.getElementById('field-name').classList.toggle('hidden', mode === 'login');
-      document.getElementById('auth-name').required = mode === 'register';
-      document.getElementById('auth-submit').textContent =
-        mode === 'login' ? 'Entrar al Panel' : 'Crear Cuenta';
+      const isRegister = mode === 'register';
+      document.getElementById('field-name').classList.toggle('hidden', !isRegister);
+      document.getElementById('auth-name').required = isRegister;
+      document.getElementById('auth-heading').textContent = isRegister ? 'CREAR CUENTA STAFF' : 'ACCESO STAFF ORIGEN';
+      document.getElementById('auth-subheading').textContent = isRegister
+        ? 'Solicita acceso al panel con tu ID de Discord'
+        : 'Autenticación de administradores, moderadores y directivos';
+      document.getElementById('auth-submit').textContent = isRegister ? 'CREAR CUENTA' : 'INGRESAR';
+      document.getElementById('auth-toggle-text').textContent = isRegister ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?';
+      document.getElementById('auth-toggle-btn').textContent = isRegister ? 'Inicia sesión' : 'Regístrate';
       document.getElementById('auth-error').classList.add('hidden');
     }
 
@@ -1315,12 +1467,12 @@
 
         if (currentUser.role === 'rechazado') {
           document.getElementById('pending-icon').textContent = '🚫';
-          document.getElementById('pending-title').textContent = 'Acceso Denegado';
+          document.getElementById('pending-title').textContent = 'ACCESO DENEGADO';
           document.getElementById('pending-desc').textContent =
             'El Propietario Principal ha bloqueado o rechazado el acceso de esta cuenta.';
         } else {
           document.getElementById('pending-icon').textContent = '⏳';
-          document.getElementById('pending-title').textContent = 'Acceso Pendiente de Aprobación';
+          document.getElementById('pending-title').textContent = 'ACCESO PENDIENTE DE APROBACIÓN';
           document.getElementById('pending-desc').textContent =
             'Tu cuenta fue registrada correctamente. Espera a que el Propietario Principal te autorice.';
         }
@@ -1389,9 +1541,7 @@
         staffList = await api('/api/staff');
         renderStats();
         renderStaffTable();
-        if (activeModalStaffId) {
-          refreshActiveModal();
-        }
+        if (activeModalStaffId) refreshActiveModal();
       } catch (err) {
         showToast(err.message);
       }
@@ -1417,7 +1567,7 @@
     }
 
     function getFilteredStaff() {
-      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const q = normalizeSearch(document.getElementById('filter-search').value.trim());
       const fRank = document.getElementById('filter-rank').value;
       const fEnc = document.getElementById('filter-encargado').value;
       const fPrin = document.getElementById('filter-principal').value;
@@ -1425,7 +1575,17 @@
       const fStatus = document.getElementById('filter-status').value;
 
       const filtered = staffList.filter((s) => {
-        if (q && !s.name.toLowerCase().includes(q) && !s.discord_id.toLowerCase().includes(q)) return false;
+        if (q) {
+          const searchableText = normalizeSearch([
+            s.name,
+            s.discord_id,
+            s.rank,
+            ...(s.encargado_de || []),
+            ...(s.principal_de || []),
+            ...(s.subrangos || [])
+          ].join(' '));
+          if (!searchableText.includes(q)) return false;
+        }
         if (fRank && s.rank !== fRank) return false;
         if (fEnc && !s.encargado_de.includes(fEnc)) return false;
         if (fPrin && !s.principal_de.includes(fPrin)) return false;
@@ -1448,7 +1608,7 @@
       const canEdit = ['owner', 'admin'].includes(currentUser.role);
 
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No hay miembros que coincidan con los filtros.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No hay miembros que coincidan con los filtros o búsqueda.</td></tr>';
         return;
       }
 
@@ -1497,7 +1657,7 @@
           const statusHtml = canEdit
             ? `<select class="status-select" style="color:${statusMeta.color}; border-color:${statusMeta.border}; background:${statusMeta.bg};" onchange="changeStaffStatus(${s.id}, this.value)">
                  ${config.statusMeta
-                   .map((st) => `<option value="${st.name}" style="background:#111622; color:#fff;" ${st.name === s.status ? 'selected' : ''}>${st.emoji} ${st.name}</option>`)
+                   .map((st) => `<option value="${st.name}" style="background:#120c16; color:#fff;" ${st.name === s.status ? 'selected' : ''}>${st.emoji} ${st.name}</option>`)
                    .join('')}
                </select>`
             : `<span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>`;
@@ -1531,7 +1691,7 @@
               <td>${statusHtml}</td>
               <td>
                 <div class="action-group">
-                  <button class="btn btn-blue btn-sm" onclick="openDossier(${s.id})">💬 Feedbacks (${s.feedback_count})</button>
+                  <button class="btn btn-pink-soft btn-sm" onclick="openDossier(${s.id})">💬 Feedbacks (${s.feedback_count})</button>
                   ${editBtns}
                 </div>
               </td>
@@ -1663,6 +1823,16 @@
 
     ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
       .forEach((id) => document.getElementById(id).addEventListener('input', renderStaffTable));
+
+    document.getElementById('btn-clear-filters').addEventListener('click', () => {
+      ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
+        .forEach((id) => (document.getElementById(id).value = ''));
+      onlyReadyFilter = false;
+      const readyBtn = document.getElementById('btn-only-ready');
+      readyBtn.classList.remove('btn-success');
+      readyBtn.classList.add('btn-secondary');
+      renderStaffTable();
+    });
 
     document.getElementById('btn-only-ready').addEventListener('click', (e) => {
       onlyReadyFilter = !onlyReadyFilter;

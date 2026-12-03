@@ -89,55 +89,74 @@ const RANKS_META = [
 ];
 
 const ENCARGADO_META = [
-  { name: 'Encargado de Ilegales', emoji: '🎩', color: '#fda4af', border: '#e11d48', bg: 'rgba(225, 29, 72, 0.15)' },
-  { name: 'Encargado de Legales', emoji: '🚓', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)' },
-  { name: 'Encargado de EMS', emoji: '🚑', color: '#f9a8d4', border: '#ec4899', bg: 'rgba(236, 72, 153, 0.15)' },
-  { name: 'Encargado de Negocios', emoji: '💼', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
-  { name: 'Encargado de Eventos', emoji: '🎉', color: '#d8b4fe', border: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)' },
-  { name: 'Encargado de Seguridad', emoji: '🛡️', color: '#67e8f9', border: '#06b6d4', bg: 'rgba(6, 182, 212, 0.15)' },
-  { name: 'Encargado de Orientaciones', emoji: '🧭', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' }
+  { name: 'Encargado de Ilegales', emoji: '🎩', color: '#fda4af', border: '#e11d48', bg: 'rgba(225, 29, 72, 0.16)' },
+  { name: 'Encargado de Legales', emoji: '🚓', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.16)' },
+  { name: 'Encargado de EMS', emoji: '🚑', color: '#f9a8d4', border: '#ec4899', bg: 'rgba(236, 72, 153, 0.18)' },
+  { name: 'Encargado de Negocios', emoji: '💼', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
+  { name: 'Encargado de Eventos', emoji: '🎉', color: '#d8b4fe', border: '#a855f7', bg: 'rgba(168, 85, 247, 0.16)' },
+  { name: 'Encargado de Seguridad', emoji: '🛡️', color: '#67e8f9', border: '#06b6d4', bg: 'rgba(6, 182, 212, 0.16)' },
+  { name: 'Encargado de Orientaciones', emoji: '🧭', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.16)' }
 ];
 
 const PRINCIPAL_META = [
-  { name: 'Principal de Ilegales', emoji: '🎩', color: '#fecdd3', border: '#be123c', bg: 'rgba(190, 18, 60, 0.24)' },
-  { name: 'Principal de Legales', emoji: '🚓', color: '#bfdbfe', border: '#2563eb', bg: 'rgba(37, 99, 235, 0.24)' },
-  { name: 'Principal de EMS', emoji: '🚑', color: '#fbcfe8', border: '#db2777', bg: 'rgba(219, 39, 119, 0.24)' },
-  { name: 'Principal de Negocio', emoji: '💼', color: '#fde68a', border: '#d97706', bg: 'rgba(217, 119, 6, 0.24)' },
-  { name: 'Principal de Eventos', emoji: '🎉', color: '#e9d5ff', border: '#9333ea', bg: 'rgba(147, 51, 234, 0.24)' },
-  { name: 'Principal de Seguridad', emoji: '🛡️', color: '#a5f3fc', border: '#0891b2', bg: 'rgba(8, 145, 178, 0.24)' },
-  { name: 'Principal de Orientación', emoji: '🧭', color: '#a7f3d0', border: '#059669', bg: 'rgba(5, 150, 105, 0.24)' }
+  { name: 'Principal de Ilegales', emoji: '🎩', color: '#fecdd3', border: '#be123c', bg: 'rgba(190, 18, 60, 0.25)' },
+  { name: 'Principal de Legales', emoji: '🚓', color: '#bfdbfe', border: '#2563eb', bg: 'rgba(37, 99, 235, 0.25)' },
+  { name: 'Principal de EMS', emoji: '🚑', color: '#fbcfe8', border: '#db2777', bg: 'rgba(219, 39, 119, 0.26)' },
+  { name: 'Principal de Negocio', emoji: '💼', color: '#fde68a', border: '#d97706', bg: 'rgba(217, 119, 6, 0.25)' },
+  { name: 'Principal de Eventos', emoji: '🎉', color: '#e9d5ff', border: '#9333ea', bg: 'rgba(147, 51, 234, 0.25)' },
+  { name: 'Principal de Seguridad', emoji: '🛡️', color: '#a5f3fc', border: '#0891b2', bg: 'rgba(8, 145, 178, 0.25)' },
+  { name: 'Principal de Orientación', emoji: '🧭', color: '#a7f3d0', border: '#059669', bg: 'rgba(5, 150, 105, 0.25)' }
 ];
 
+// Subrangos / Permisos adicionales completos
 const SUBRANGOS_META = [
-  { name: 'Dar item', emoji: '🎁', color: '#f0abfc', border: '#c026d3', bg: 'rgba(192, 38, 211, 0.14)' },
-  { name: 'Encargado de Tebex', emoji: '🛒', color: '#fcd34d', border: '#ca8a04', bg: 'rgba(202, 138, 4, 0.14)' },
-  { name: 'Gestión de CK', emoji: '💀', color: '#fca5a5', border: '#b91c1c', bg: 'rgba(185, 28, 28, 0.16)' },
-  { name: 'Gestión de Baneos', emoji: '🔨', color: '#fdba74', border: '#ea580c', bg: 'rgba(234, 88, 12, 0.15)' },
-  { name: 'Entrevistador de Staff', emoji: '🎙️', color: '#7dd3fc', border: '#0284c7', bg: 'rgba(2, 132, 199, 0.15)' }
+  { name: 'Dar item', emoji: '🎁', color: '#fde047', border: '#a16207', bg: 'rgba(161, 98, 7, 0.24)' },
+  { name: 'Gestión de CKs', emoji: '💀', color: '#facc15', border: '#854d0e', bg: 'rgba(133, 77, 14, 0.24)' },
+  { name: 'Gestión de Baneos', emoji: '🔨', color: '#fda4af', border: '#9f1239', bg: 'rgba(159, 18, 57, 0.26)' },
+  { name: 'Dar roles', emoji: '🏷️', color: '#5eead4', border: '#0f766e', bg: 'rgba(15, 118, 110, 0.26)' },
+  { name: 'Entrevistador de Staff', emoji: '🎙️', color: '#fdba74', border: '#9a3412', bg: 'rgba(154, 52, 18, 0.24)' },
+  { name: 'Instructor de Staff', emoji: '🧑‍🏫', color: '#cbd5e1', border: '#475569', bg: 'rgba(71, 85, 105, 0.28)' },
+  { name: 'Security Helper', emoji: '🔒', color: '#f9a8d4', border: '#881337', bg: 'rgba(136, 19, 55, 0.28)' },
+  { name: 'Soporte de Ventas', emoji: '💳', color: '#f0abfc', border: '#a21caf', bg: 'rgba(162, 28, 175, 0.28)' },
+  { name: 'Encargado de Vehículo', emoji: '🚗', color: '#f472b6', border: '#9d174d', bg: 'rgba(157, 23, 77, 0.26)' },
+  { name: 'Encargado de Tebex', emoji: '🛒', color: '#fbcfe8', border: '#db2777', bg: 'rgba(219, 39, 119, 0.24)' }
 ];
 
 const STATUS_META = [
-  { name: 'Operativo', emoji: '🟢', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' },
-  { name: 'Ausencia', emoji: '🟡', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
-  { name: 'Bajo Rendimiento', emoji: '🟠', color: '#fdba74', border: '#f97316', bg: 'rgba(249, 115, 22, 0.15)' },
-  { name: 'Inactivo', emoji: '🔴', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)' }
+  { name: 'Operativo', emoji: '🟢', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.16)' },
+  { name: 'Ausencia', emoji: '🟡', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
+  { name: 'Bajo Rendimiento', emoji: '🟠', color: '#fdba74', border: '#f97316', bg: 'rgba(249, 115, 22, 0.16)' },
+  { name: 'Inactivo', emoji: '🔴', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.16)' }
 ];
 
 const FEEDBACK_TYPES = [
-  { name: 'Positivo', emoji: '🌟', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.15)' },
-  { name: 'Neutral', emoji: '📝', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)' },
-  { name: 'Llamado de Atención', emoji: '⚠️', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)' },
-  { name: 'Falta Grave', emoji: '🚨', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)' },
-  { name: 'Ascenso', emoji: '🚀', color: '#d8b4fe', border: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)' }
+  { name: 'Positivo', emoji: '🌟', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.16)' },
+  { name: 'Neutral', emoji: '📝', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.16)' },
+  { name: 'Llamado de Atención', emoji: '⚠️', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
+  { name: 'Falta Grave', emoji: '🚨', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.16)' },
+  { name: 'Ascenso', emoji: '🚀', color: '#f472b6', border: '#ec4899', bg: 'rgba(236, 72, 153, 0.18)' }
 ];
+
+const ALIAS_MAP = {
+  'gestion de ck': 'gestion de cks'
+};
+
+function normalizeKey(str) {
+  const clean = String(str || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return ALIAS_MAP[clean] || clean;
+}
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
 function findRankMeta(rankName) {
-  const lower = String(rankName || '').trim().toLowerCase();
-  return RANKS_META.find((r) => r.name.toLowerCase() === lower) || null;
+  const key = normalizeKey(rankName);
+  return RANKS_META.find((r) => normalizeKey(r.name) === key) || null;
 }
 
 function normalizeMultiList(raw, validMetaList) {
@@ -153,15 +172,15 @@ function normalizeMultiList(raw, validMetaList) {
       } catch {
         items = [];
       }
-    } else if (trimmed && trimmed.toLowerCase() !== 'ninguno') {
+    } else if (trimmed && normalizeKey(trimmed) !== 'ninguno') {
       items = [trimmed];
     }
   }
 
   const normalized = [];
   for (const item of items) {
-    const low = String(item || '').trim().toLowerCase();
-    const match = validMetaList.find((m) => m.name.toLowerCase() === low);
+    const key = normalizeKey(item);
+    const match = validMetaList.find((m) => normalizeKey(m.name) === key);
     if (match && !normalized.includes(match.name)) {
       normalized.push(match.name);
     }
