@@ -528,7 +528,18 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
       background: rgba(236, 72, 153, 0.04);
+    }
+
+    .access-banner {
+      margin: 14px 22px 0;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      border: 1px solid rgba(244, 114, 182, 0.32);
+      background: rgba(236, 72, 153, 0.08);
+      color: #fce7f3;
     }
 
     .form-card form { padding: 22px; }
@@ -539,7 +550,7 @@
       gap: 16px;
     }
 
-    /* SELECTORES EN TARJETAS DE COLORES ESTILO DISCORD/PANEL */
+    /* SELECTORES EN TARJETAS DE COLORES */
     .cards-picker {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -948,7 +959,7 @@
       <div id="pending-icon" style="font-size:2.4rem; margin-bottom:10px;">⏳</div>
       <h1 id="pending-title" style="font-size:1.25rem; margin-bottom:8px;">ACCESO PENDIENTE DE APROBACIÓN</h1>
       <p id="pending-desc" class="muted">
-        Tu cuenta fue creada correctamente. Espera a que el Propietario Principal apruebe tu acceso.
+        Tu cuenta fue creada correctamente. Espera a que el Propietario Principal o un Gestor autorizado apruebe tu acceso.
       </p>
       <div class="pending-info">
         <div><span>Nombre:</span> <strong id="pending-name"></strong></div>
@@ -967,7 +978,7 @@
       <div class="nav-tabs">
         <button class="nav-btn active" data-view="censo">📋 Censo General</button>
         <button class="nav-btn hidden" id="nav-register" data-view="form">➕ Registrar Staff</button>
-        <button class="nav-btn hidden" id="nav-access" data-view="access">
+        <button class="nav-btn" id="nav-access" data-view="access">
           🔐 Gestión de Accesos <span id="pending-badge" class="badge-count hidden">0</span>
         </button>
       </div>
@@ -1121,22 +1132,26 @@
         </div>
       </section>
 
-      <!-- VISTA 3: GESTIÓN DE ACCESOS (SOLO OWNER) -->
+      <!-- VISTA 3: GESTIÓN DE ACCESOS (VISIBLE PARA TODOS, EDITABLE POR OWNER Y GESTORES AUTORIZADOS) -->
       <section id="view-access" class="view hidden">
         <div class="table-card">
           <div class="card-header">
             <div>
               <h3>🔐 Control de Cuentas y Permisos</h3>
-              <p class="muted">Aprueba solicitudes nuevas o ajusta permisos de acceso al panel.</p>
+              <p class="muted">Directorio de cuentas registradas y permisos administrativos de la página.</p>
             </div>
           </div>
-          <div class="table-responsive">
+
+          <div id="access-mode-banner" class="access-banner"></div>
+
+          <div class="table-responsive" style="margin-top:14px;">
             <table>
               <thead>
                 <tr>
                   <th>Nombre</th>
                   <th>ID de Discord</th>
                   <th>Permiso Actual</th>
+                  <th>¿Puede dar permisos?</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -1469,12 +1484,12 @@
           document.getElementById('pending-icon').textContent = '🚫';
           document.getElementById('pending-title').textContent = 'ACCESO DENEGADO';
           document.getElementById('pending-desc').textContent =
-            'El Propietario Principal ha bloqueado o rechazado el acceso de esta cuenta.';
+            'El acceso de esta cuenta ha sido bloqueado o rechazado.';
         } else {
           document.getElementById('pending-icon').textContent = '⏳';
           document.getElementById('pending-title').textContent = 'ACCESO PENDIENTE DE APROBACIÓN';
           document.getElementById('pending-desc').textContent =
-            'Tu cuenta fue registrada correctamente. Espera a que el Propietario Principal te autorice.';
+            'Tu cuenta fue registrada correctamente. Espera a que el Propietario Principal o un Gestor autorizado te apruebe.';
         }
         return;
       }
@@ -1483,17 +1498,21 @@
       appScreen.classList.remove('hidden');
 
       document.getElementById('user-name').textContent = currentUser.name;
-      const roleNames = { owner: '👑 Propietario', admin: '🛡️ Admin', lector: '👁️ Lector' };
-      document.getElementById('user-role').textContent = roleNames[currentUser.role] || currentUser.role;
+      let roleText = '👁️ Lector';
+      if (currentUser.role === 'owner') {
+        roleText = '👑 Propietario';
+      } else if (currentUser.role === 'admin') {
+        roleText = currentUser.can_manage_access ? '🔑 Admin · Gestor' : '🛡️ Admin';
+      } else if (currentUser.can_manage_access) {
+        roleText = '🔑 Lector · Gestor';
+      }
+      document.getElementById('user-role').textContent = roleText;
 
       const canEdit = ['owner', 'admin'].includes(currentUser.role);
-      const isOwner = currentUser.role === 'owner';
-
       document.getElementById('nav-register').classList.toggle('hidden', !canEdit);
-      document.getElementById('nav-access').classList.toggle('hidden', !isOwner);
 
       loadStaff();
-      if (isOwner) loadUsers();
+      loadUsers();
     }
 
     function logout() {
@@ -2000,7 +2019,7 @@
     });
 
     // ========================
-    // GESTIÓN DE ACCESOS (OWNER)
+    // GESTIÓN DE ACCESOS
     // ========================
 
     async function loadUsers() {
@@ -2008,8 +2027,23 @@
         usersList = await api('/api/users');
         const pendingCount = usersList.filter((u) => u.role === 'pendiente').length;
         const badge = document.getElementById('pending-badge');
+        const isOwner = currentUser.role === 'owner';
+        const isManager = Boolean(currentUser.can_manage_access);
+
         badge.textContent = pendingCount;
-        badge.classList.toggle('hidden', pendingCount === 0);
+        badge.classList.toggle('hidden', pendingCount === 0 || !isManager);
+
+        const banner = document.getElementById('access-mode-banner');
+        if (isOwner) {
+          banner.innerHTML =
+            '👑 <strong>Modo Propietario Principal:</strong> Solo tú puedes elegir qué otros usuarios tienen permiso para gestionar accesos de la página.';
+        } else if (isManager) {
+          banner.innerHTML =
+            '🔑 <strong>Gestor de Accesos autorizado:</strong> Puedes aprobar cuentas y asignar permisos de Admin o Solo Lectura. Solo el Propietario puede nombrar o revocar otros gestores.';
+        } else {
+          banner.innerHTML =
+            '👁️ <strong>Vista de solo lectura:</strong> Puedes ver las cuentas registradas, pero solo el Propietario o los Gestores autorizados pueden modificar permisos.';
+        }
 
         const roleLabels = {
           owner: '👑 Propietario',
@@ -2022,22 +2056,57 @@
         const tbody = document.getElementById('users-tbody');
         tbody.innerHTML = usersList
           .map((u) => {
-            const actions =
-              u.role === 'owner'
-                ? '<span class="muted">Cuenta principal</span>'
-                : `<div class="action-group">
-                     <button class="btn btn-success btn-sm" onclick="setUserRole(${u.id}, 'admin')">Dar Admin</button>
-                     <button class="btn btn-secondary btn-sm" onclick="setUserRole(${u.id}, 'lector')">Solo Lectura</button>
-                     <button class="btn btn-warning btn-sm" onclick="setUserRole(${u.id}, 'rechazado')">Bloquear</button>
-                     <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Eliminar</button>
-                   </div>`;
+            // Columna "¿Puede dar permisos?"
+            let accessPermCell = '';
+            if (u.role === 'owner') {
+              accessPermCell = '<span class="tag-chip" style="--c-color:#fde047; --c-border:#eab308; --c-bg:rgba(234,179,8,0.16);">👑 Siempre (Dueño)</span>';
+            } else if (isOwner) {
+              const isApproved = ['admin', 'lector'].includes(u.role);
+              if (!isApproved) {
+                accessPermCell = '<span class="muted">Aprueba la cuenta primero</span>';
+              } else if (u.can_manage_access) {
+                accessPermCell = `
+                  <div class="action-group" style="align-items:center;">
+                    <span class="tag-chip" style="--c-color:#f9a8d4; --c-border:#ec4899; --c-bg:rgba(236,72,153,0.2);">🔑 Autorizado</span>
+                    <button class="btn btn-warning btn-sm" onclick="toggleAccessPermission(${u.id}, false)">🔒 Quitar</button>
+                  </div>`;
+              } else {
+                accessPermCell = `
+                  <button class="btn btn-pink-soft btn-sm" onclick="toggleAccessPermission(${u.id}, true)">🔑 Permitir dar accesos</button>`;
+              }
+            } else {
+              accessPermCell = u.can_manage_access
+                ? '<span class="tag-chip" style="--c-color:#f9a8d4; --c-border:#ec4899; --c-bg:rgba(236,72,153,0.2);">🔑 Autorizado</span>'
+                : '<span class="muted">— No</span>';
+            }
+
+            // Columna "Acciones"
+            let actionsCell = '';
+            if (u.role === 'owner') {
+              actionsCell = '<span class="muted">Cuenta principal</span>';
+            } else if (u.id === currentUser.id) {
+              actionsCell = '<span class="muted">Tu cuenta</span>';
+            } else if (!isManager) {
+              actionsCell = '<span class="muted">Solo lectura</span>';
+            } else if (!isOwner && u.can_manage_access) {
+              actionsCell = '<span class="muted">Protegido (Gestor)</span>';
+            } else {
+              actionsCell = `
+                <div class="action-group">
+                  <button class="btn btn-success btn-sm" onclick="setUserRole(${u.id}, 'admin')">Dar Admin</button>
+                  <button class="btn btn-secondary btn-sm" onclick="setUserRole(${u.id}, 'lector')">Solo Lectura</button>
+                  <button class="btn btn-warning btn-sm" onclick="setUserRole(${u.id}, 'rechazado')">Bloquear</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Eliminar</button>
+                </div>`;
+            }
 
             return `
               <tr>
                 <td><strong>${escapeHtml(u.name)}</strong></td>
                 <td><span class="discord-copy" onclick="copyText('${escapeHtml(u.discord_id)}')">${escapeHtml(u.discord_id)}</span></td>
                 <td>${roleLabels[u.role] || u.role}</td>
-                <td>${actions}</td>
+                <td>${accessPermCell}</td>
+                <td>${actionsCell}</td>
               </tr>
             `;
           })
@@ -2054,6 +2123,18 @@
           body: JSON.stringify({ role })
         });
         showToast('Permiso actualizado.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    window.toggleAccessPermission = async (id, allow) => {
+      try {
+        const res = await api(`/api/users/${id}/access-permission`, {
+          method: 'PATCH',
+          body: JSON.stringify({ can_manage_access: allow })
+        });
+        showToast(res.message);
       } catch (err) {
         showToast(err.message);
       }
@@ -2087,18 +2168,21 @@
     });
 
     socket.on('users:updated', () => {
-      if (currentUser && currentUser.role === 'owner') {
+      if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
         loadUsers();
       }
     });
 
-    socket.on('user:roleChanged', ({ userId, role }) => {
+    socket.on('user:roleChanged', ({ userId, role, can_manage_access }) => {
       if (currentUser && currentUser.id === userId) {
         if (role === 'deleted') {
           logout();
-          showToast('Tu cuenta fue eliminada por el Propietario.');
+          showToast('Tu cuenta fue eliminada.');
         } else {
           currentUser.role = role;
+          if (typeof can_manage_access === 'boolean') {
+            currentUser.can_manage_access = can_manage_access;
+          }
           renderSessionState();
           showToast('Tus permisos han sido actualizados.');
         }

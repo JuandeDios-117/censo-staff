@@ -13,6 +13,7 @@ async function initDB() {
       discord_id TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'pendiente',
+      can_manage_access INTEGER NOT NULL DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -49,17 +50,18 @@ async function initDB() {
     )
   `);
 
-  // Migración segura por si la tabla staff ya existía en Turso sin columnas de fechas
+  // Migraciones seguras para bases de datos ya existentes en Turso
   const safeMigrations = [
     "ALTER TABLE staff ADD COLUMN joined_at TEXT DEFAULT ''",
-    "ALTER TABLE staff ADD COLUMN rank_obtained_at TEXT DEFAULT ''"
+    "ALTER TABLE staff ADD COLUMN rank_obtained_at TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN can_manage_access INTEGER NOT NULL DEFAULT 0"
   ];
 
   for (const sql of safeMigrations) {
     try {
       await db.execute(sql);
     } catch {
-      // La columna ya existe, continuar sin error
+      // La columna ya existe
     }
   }
 

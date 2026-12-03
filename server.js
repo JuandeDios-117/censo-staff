@@ -108,7 +108,6 @@ const PRINCIPAL_META = [
   { name: 'Principal de Orientación', emoji: '🧭', color: '#a7f3d0', border: '#059669', bg: 'rgba(5, 150, 105, 0.25)' }
 ];
 
-// Subrangos / Permisos adicionales completos
 const SUBRANGOS_META = [
   { name: 'Dar item', emoji: '🎁', color: '#fde047', border: '#a16207', bg: 'rgba(161, 98, 7, 0.24)' },
   { name: 'Gestión de CKs', emoji: '💀', color: '#facc15', border: '#854d0e', bg: 'rgba(133, 77, 14, 0.24)' },
@@ -188,6 +187,19 @@ function normalizeMultiList(raw, validMetaList) {
   return normalized;
 }
 
+function formatUserRow(row) {
+  const isOwner = row.role === 'owner';
+  const isApproved = ['owner', 'admin', 'lector'].includes(row.role);
+  return {
+    id: Number(row.id),
+    name: row.name,
+    discord_id: row.discord_id,
+    role: row.role,
+    can_manage_access: isOwner ? true : isApproved && Boolean(Number(row.can_manage_access || 0)),
+    created_at: row.created_at
+  };
+}
+
 function formatStaffRow(row) {
   const rankMeta = findRankMeta(row.rank) || RANKS_META[0];
   const fallbackDate = row.created_at ? String(row.created_at).slice(0, 10) : todayISO();
@@ -242,7 +254,7 @@ async function requireAuth(req, res, next) {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
     const result = await db.execute({
-      sql: 'SELECT id, name, discord_id, role FROM users WHERE id = ?',
+      sql: 'SELECT id, name, discord_id, role, can_manage_access, created_at FROM users WHERE id = ?',
       args: [decoded.id]
     });
 
@@ -250,7 +262,7 @@ async function requireAuth(req, res, next) {
       return res.status(401).json({ error: 'Usuario no encontrado' });
     }
 
-    req.user = result.rows[0];
+    req.user = formatUserRow(result.rows[0]);
     next();
   } catch {
     return res.status(401).json({ error: 'Sesión inválida o expirada' });
@@ -267,6 +279,13 @@ function requireApproved(req, res, next) {
 function requireAdmin(req, res, next) {
   if (!['owner', 'admin'].includes(req.user.role)) {
     return res.status(403).json({ error: 'No tienes permisos para modificar el censo' });
+  }
+  next();
+}
+
+function requireAccessManager(req, res, next) {
+  if (!req.user.can_manage_access) {
+    return res.status(403).json({ error: 'No tienes permiso para gestionar accesos de la página' });
   }
   next();
 }
@@ -320,15 +339,16 @@ app.post('/api/auth/register', async (req, res) => {
     const isOwner = totalUsers === 0 || (ownerEnv !== '' && ownerEnv === discord_id);
 
     const role = isOwner ? 'owner' : 'pendiente';
+    const canManage = isOwner ? 1 : 0;
     const password_hash = await bcrypt.hash(password, 10);
 
     const insertRes = await db.execute({
-      sql: 'INSERT INTO users (name, discord_id, password_hash, role) VALUES (?, ?, ?, ?)',
-      args: [name, discord_id, password_hash, role]
+      sql: 'INSERT INTO users (name, discord_id, password_hash, role, can_manage_access) VALUES (?, ?, ?, ?, ?)',
+      args: [name, discord_id, password_hash, role, canManage]
     });
 
     const newUserId = Number(insertRes.lastInsertRowid);
-    const user = { id: newUserId, name, discord_id, role };
+    const user = { id: newUserId, name, discord_id, role, can_manage_access: isOwner };
     const token = jwt.sign({ id: newUserId }, JWT_SECRET, { expiresIn: '7d' });
 
     io.emit('users:updated');
@@ -363,12 +383,7 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ error: 'Credenciales incorrectas.' });
     }
 
-    const user = {
-      id: Number(row.id),
-      name: row.name,
-      discord_id: row.discord_id,
-      role: row.role
-    };
+    const user = formatUserRow(row);
     const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '7d' });
 
     res.json({ token, user });
@@ -379,14 +394,7 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 app.get('/api/auth/me', requireAuth, (req, res) => {
-  res.json({
-    user: {
-      id: Number(req.user.id),
-      name: req.user.name,
-      discord_id: req.user.discord_id,
-      role: req.user.role
-    }
-  });
+  res.json({ user: req.user });
 });
 
 // ========================
@@ -672,39 +680,34 @@ app.delete('/api/feedbacks/:feedbackId', requireAuth, requireAdmin, async (req, 
 });
 
 // ========================
-// GESTIÓN DE ACCESOS (SOLO OWNER)
+// GESTIÓN DE ACCESOS
 // ========================
 
-app.get('/api/users', requireAuth, requireOwner, async (req, res) => {
+// Visible para cualquier usuario aprobado (sin exponer contraseñas)
+app.get('/api/users', requireAuth, requireApproved, async (req, res) => {
   try {
     const result = await db.execute(`
-      SELECT id, name, discord_id, role, created_at
+      SELECT id, name, discord_id, role, can_manage_access, created_at
       FROM users
-      ORDER BY CASE role
-        WHEN 'owner' THEN 1
-        WHEN 'pendiente' THEN 2
-        WHEN 'admin' THEN 3
-        WHEN 'lector' THEN 4
-        ELSE 5
+      ORDER BY CASE
+        WHEN role = 'owner' THEN 1
+        WHEN role = 'pendiente' THEN 2
+        WHEN can_manage_access = 1 THEN 3
+        WHEN role = 'admin' THEN 4
+        WHEN role = 'lector' THEN 5
+        ELSE 6
       END, created_at DESC
     `);
 
-    res.json(
-      result.rows.map((u) => ({
-        id: Number(u.id),
-        name: u.name,
-        discord_id: u.discord_id,
-        role: u.role,
-        created_at: u.created_at
-      }))
-    );
+    res.json(result.rows.map(formatUserRow));
   } catch (err) {
     console.error('Error al listar usuarios:', err);
     res.status(500).json({ error: 'Error al cargar cuentas.' });
   }
 });
 
-app.patch('/api/users/:id/role', requireAuth, requireOwner, async (req, res) => {
+// Cambiar rol de usuario (Propietario o Gestores autorizados por el Propietario)
+app.patch('/api/users/:id/role', requireAuth, requireAccessManager, async (req, res) => {
   try {
     const targetId = Number(req.params.id);
     const newRole = req.body.role;
@@ -713,17 +716,41 @@ app.patch('/api/users/:id/role', requireAuth, requireOwner, async (req, res) => 
       return res.status(400).json({ error: 'Rol no válido.' });
     }
 
-    if (targetId === Number(req.user.id)) {
-      return res.status(400).json({ error: 'No puedes cambiar tu propio rol de Propietario.' });
+    if (targetId === req.user.id) {
+      return res.status(400).json({ error: 'No puedes cambiar tu propio rol.' });
     }
 
+    const targetRes = await db.execute({
+      sql: 'SELECT id, role, can_manage_access FROM users WHERE id = ?',
+      args: [targetId]
+    });
+    if (targetRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Cuenta no encontrada.' });
+    }
+
+    const target = targetRes.rows[0];
+    if (target.role === 'owner') {
+      return res.status(403).json({ error: 'No puedes modificar la cuenta del Propietario Principal.' });
+    }
+
+    if (req.user.role !== 'owner' && Boolean(Number(target.can_manage_access || 0))) {
+      return res.status(403).json({ error: 'Solo el Propietario Principal puede modificar a otro Gestor de Accesos.' });
+    }
+
+    // Si se bloquea o pasa a pendiente, quitar automáticamente el permiso de gestionar accesos
+    const keepAccessPerm = ['admin', 'lector'].includes(newRole) ? Number(target.can_manage_access || 0) : 0;
+
     await db.execute({
-      sql: "UPDATE users SET role = ? WHERE id = ? AND role != 'owner'",
-      args: [newRole, targetId]
+      sql: "UPDATE users SET role = ?, can_manage_access = ? WHERE id = ? AND role != 'owner'",
+      args: [newRole, keepAccessPerm, targetId]
     });
 
     io.emit('users:updated');
-    io.emit('user:roleChanged', { userId: targetId, role: newRole });
+    io.emit('user:roleChanged', {
+      userId: targetId,
+      role: newRole,
+      can_manage_access: Boolean(keepAccessPerm)
+    });
     res.json({ message: 'Permiso actualizado.' });
   } catch (err) {
     console.error('Error al cambiar rol:', err);
@@ -731,11 +758,80 @@ app.patch('/api/users/:id/role', requireAuth, requireOwner, async (req, res) => 
   }
 });
 
-app.delete('/api/users/:id', requireAuth, requireOwner, async (req, res) => {
+// EXCLUSIVO DEL PROPIETARIO: elegir quién más puede dar permisos en la página
+app.patch('/api/users/:id/access-permission', requireAuth, requireOwner, async (req, res) => {
   try {
     const targetId = Number(req.params.id);
-    if (targetId === Number(req.user.id)) {
+    const allow = Boolean(req.body.can_manage_access);
+
+    if (targetId === req.user.id) {
+      return res.status(400).json({ error: 'Como Propietario siempre tienes este permiso.' });
+    }
+
+    const targetRes = await db.execute({
+      sql: 'SELECT id, role FROM users WHERE id = ?',
+      args: [targetId]
+    });
+    if (targetRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Cuenta no encontrada.' });
+    }
+
+    const target = targetRes.rows[0];
+    if (target.role === 'owner') {
+      return res.status(400).json({ error: 'No se puede modificar al Propietario.' });
+    }
+
+    if (allow && !['admin', 'lector'].includes(target.role)) {
+      return res.status(400).json({
+        error: 'Primero aprueba esta cuenta como Admin o Solo Lectura antes de permitirle dar accesos.'
+      });
+    }
+
+    await db.execute({
+      sql: "UPDATE users SET can_manage_access = ? WHERE id = ? AND role != 'owner'",
+      args: [allow ? 1 : 0, targetId]
+    });
+
+    io.emit('users:updated');
+    io.emit('user:roleChanged', {
+      userId: targetId,
+      role: target.role,
+      can_manage_access: allow
+    });
+    res.json({
+      message: allow
+        ? 'Ahora esta cuenta puede gestionar accesos de la página.'
+        : 'Se revocó el permiso para gestionar accesos.'
+    });
+  } catch (err) {
+    console.error('Error al cambiar permiso de gestión de accesos:', err);
+    res.status(500).json({ error: 'No se pudo actualizar el permiso de gestor.' });
+  }
+});
+
+// Eliminar cuenta (Propietario o Gestores autorizados sobre cuentas normales)
+app.delete('/api/users/:id', requireAuth, requireAccessManager, async (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (targetId === req.user.id) {
       return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta.' });
+    }
+
+    const targetRes = await db.execute({
+      sql: 'SELECT id, role, can_manage_access FROM users WHERE id = ?',
+      args: [targetId]
+    });
+    if (targetRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Cuenta no encontrada.' });
+    }
+
+    const target = targetRes.rows[0];
+    if (target.role === 'owner') {
+      return res.status(403).json({ error: 'No puedes eliminar al Propietario Principal.' });
+    }
+
+    if (req.user.role !== 'owner' && Boolean(Number(target.can_manage_access || 0))) {
+      return res.status(403).json({ error: 'Solo el Propietario Principal puede eliminar a un Gestor de Accesos.' });
     }
 
     await db.execute({
@@ -744,7 +840,7 @@ app.delete('/api/users/:id', requireAuth, requireOwner, async (req, res) => {
     });
 
     io.emit('users:updated');
-    io.emit('user:roleChanged', { userId: targetId, role: 'deleted' });
+    io.emit('user:roleChanged', { userId: targetId, role: 'deleted', can_manage_access: false });
     res.json({ message: 'Cuenta eliminada.' });
   } catch (err) {
     console.error('Error al eliminar usuario:', err);
