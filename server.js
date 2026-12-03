@@ -285,7 +285,7 @@ function requireAdmin(req, res, next) {
 
 function requireAccessManager(req, res, next) {
   if (!req.user.can_manage_access) {
-    return res.status(403).json({ error: 'No tienes permiso para gestionar accesos de la página' });
+    return res.status(403).json({ error: 'No tienes permiso para ver ni gestionar accesos de la página' });
   }
   next();
 }
@@ -680,11 +680,10 @@ app.delete('/api/feedbacks/:feedbackId', requireAuth, requireAdmin, async (req, 
 });
 
 // ========================
-// GESTIÓN DE ACCESOS
+// GESTIÓN DE ACCESOS (SOLO PROPIETARIO Y GESTORES AUTORIZADOS)
 // ========================
 
-// Visible para cualquier usuario aprobado (sin exponer contraseñas)
-app.get('/api/users', requireAuth, requireApproved, async (req, res) => {
+app.get('/api/users', requireAuth, requireAccessManager, async (req, res) => {
   try {
     const result = await db.execute(`
       SELECT id, name, discord_id, role, can_manage_access, created_at
@@ -706,7 +705,6 @@ app.get('/api/users', requireAuth, requireApproved, async (req, res) => {
   }
 });
 
-// Cambiar rol de usuario (Propietario o Gestores autorizados por el Propietario)
 app.patch('/api/users/:id/role', requireAuth, requireAccessManager, async (req, res) => {
   try {
     const targetId = Number(req.params.id);
@@ -737,7 +735,6 @@ app.patch('/api/users/:id/role', requireAuth, requireAccessManager, async (req, 
       return res.status(403).json({ error: 'Solo el Propietario Principal puede modificar a otro Gestor de Accesos.' });
     }
 
-    // Si se bloquea o pasa a pendiente, quitar automáticamente el permiso de gestionar accesos
     const keepAccessPerm = ['admin', 'lector'].includes(newRole) ? Number(target.can_manage_access || 0) : 0;
 
     await db.execute({
@@ -758,7 +755,7 @@ app.patch('/api/users/:id/role', requireAuth, requireAccessManager, async (req, 
   }
 });
 
-// EXCLUSIVO DEL PROPIETARIO: elegir quién más puede dar permisos en la página
+// EXCLUSIVO DEL PROPIETARIO: elegir quién más puede ver y usar Gestión de Accesos
 app.patch('/api/users/:id/access-permission', requireAuth, requireOwner, async (req, res) => {
   try {
     const targetId = Number(req.params.id);
@@ -783,7 +780,7 @@ app.patch('/api/users/:id/access-permission', requireAuth, requireOwner, async (
 
     if (allow && !['admin', 'lector'].includes(target.role)) {
       return res.status(400).json({
-        error: 'Primero aprueba esta cuenta como Admin o Solo Lectura antes de permitirle dar accesos.'
+        error: 'Primero aprueba esta cuenta como Admin o Solo Lectura antes de darle Gestión de Accesos.'
       });
     }
 
@@ -800,8 +797,8 @@ app.patch('/api/users/:id/access-permission', requireAuth, requireOwner, async (
     });
     res.json({
       message: allow
-        ? 'Ahora esta cuenta puede gestionar accesos de la página.'
-        : 'Se revocó el permiso para gestionar accesos.'
+        ? 'Ahora esta cuenta puede ver y usar Gestión de Accesos.'
+        : 'Se retiró el acceso a Gestión de Accesos.'
     });
   } catch (err) {
     console.error('Error al cambiar permiso de gestión de accesos:', err);
@@ -809,7 +806,6 @@ app.patch('/api/users/:id/access-permission', requireAuth, requireOwner, async (
   }
 });
 
-// Eliminar cuenta (Propietario o Gestores autorizados sobre cuentas normales)
 app.delete('/api/users/:id', requireAuth, requireAccessManager, async (req, res) => {
   try {
     const targetId = Number(req.params.id);
