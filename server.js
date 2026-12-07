@@ -131,13 +131,16 @@ const STATUS_META = [
 const FEEDBACK_TYPES = [
   { name: 'Positivo', emoji: '🌟', color: '#6ee7b7', border: '#10b981', bg: 'rgba(16, 185, 129, 0.16)' },
   { name: 'Neutral', emoji: '📝', color: '#93c5fd', border: '#3b82f6', bg: 'rgba(59, 130, 246, 0.16)' },
-  { name: 'Llamado de Atención', emoji: '⚠️', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)' },
-  { name: 'Falta Grave', emoji: '🚨', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.16)' },
+  { name: 'Warn', emoji: '⚠️', color: '#fcd34d', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.18)' },
+  { name: 'Falta Grave', emoji: '🚨', color: '#fca5a5', border: '#ef4444', bg: 'rgba(239, 68, 68, 0.18)' },
   { name: 'Ascenso', emoji: '🚀', color: '#f472b6', border: '#ec4899', bg: 'rgba(236, 72, 153, 0.18)' }
 ];
 
+const MAX_WARNS = 3;
+
 const ALIAS_MAP = {
-  'gestion de ck': 'gestion de cks'
+  'gestion de ck': 'gestion de cks',
+  'llamado de atencion': 'warn'
 };
 
 function normalizeKey(str) {
@@ -147,6 +150,12 @@ function normalizeKey(str) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
   return ALIAS_MAP[clean] || clean;
+}
+
+function normalizeFeedbackType(type) {
+  const key = normalizeKey(type);
+  const found = FEEDBACK_TYPES.find((t) => normalizeKey(t.name) === key);
+  return found ? found.name : 'Positivo';
 }
 
 function todayISO() {
@@ -222,6 +231,7 @@ function formatStaffRow(row) {
     notes: row.notes || '',
     updated_by: row.updated_by || '',
     feedback_count: Number(row.feedback_count || 0),
+    warn_count: Number(row.warn_count || 0),
     created_at: row.created_at,
     updated_at: row.updated_at
   };
@@ -308,7 +318,8 @@ app.get('/api/config', (req, res) => {
     principalMeta: PRINCIPAL_META,
     subrangosMeta: SUBRANGOS_META,
     statusMeta: STATUS_META,
-    feedbackTypes: FEEDBACK_TYPES
+    feedbackTypes: FEEDBACK_TYPES,
+    maxWarns: MAX_WARNS
   });
 });
 
@@ -405,7 +416,8 @@ app.get('/api/staff', requireAuth, requireApproved, async (req, res) => {
   try {
     const result = await db.execute(`
       SELECT s.*,
-        (SELECT COUNT(*) FROM staff_feedbacks f WHERE f.staff_id = s.id) AS feedback_count
+        (SELECT COUNT(*) FROM staff_feedbacks f WHERE f.staff_id = s.id) AS feedback_count,
+        (SELECT COUNT(*) FROM staff_feedbacks f WHERE f.staff_id = s.id AND f.type IN ('Warn', 'Llamado de Atención')) AS warn_count
       FROM staff s
       ORDER BY s.rank_level ASC, s.name ASC
     `);
@@ -603,7 +615,7 @@ app.delete('/api/staff/:id', requireAuth, requireAdmin, async (req, res) => {
 });
 
 // ========================
-// FEEDBACKS POR STAFF
+// FEEDBACKS & WARNS POR STAFF
 // ========================
 
 app.get('/api/staff/:id/feedbacks', requireAuth, requireApproved, async (req, res) => {
@@ -620,7 +632,7 @@ app.get('/api/staff/:id/feedbacks', requireAuth, requireApproved, async (req, re
         staff_id: Number(f.staff_id),
         author_name: f.author_name,
         author_discord_id: f.author_discord_id,
-        type: f.type,
+        type: normalizeFeedbackType(f.type),
         comment: f.comment,
         created_at: f.created_at
       }))
@@ -634,21 +646,53 @@ app.get('/api/staff/:id/feedbacks', requireAuth, requireApproved, async (req, re
 app.post('/api/staff/:id/feedbacks', requireAuth, requireAdmin, async (req, res) => {
   try {
     const staffId = Number(req.params.id);
-    const type = FEEDBACK_TYPES.some((t) => t.name === req.body.type) ? req.body.type : 'Positivo';
+    const type = normalizeFeedbackType(req.body.type);
     const comment = (req.body.comment || '').trim();
 
     if (!comment) {
       return res.status(400).json({ error: 'Escribe un comentario para el feedback.' });
     }
 
+    const staffRes = await db.execute({
+      sql: 'SELECT id, name, discord_id FROM staff WHERE id = ?',
+      args: [staffId]
+    });
+    if (staffRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Miembro del staff no encontrado.' });
+    }
+    const staffMember = staffRes.rows[0];
+
     await db.execute({
       sql: 'INSERT INTO staff_feedbacks (staff_id, author_name, author_discord_id, type, comment) VALUES (?, ?, ?, ?, ?)',
       args: [staffId, req.user.name, req.user.discord_id, type, comment]
     });
 
+    const warnRes = await db.execute({
+      sql: "SELECT COUNT(*) AS total FROM staff_feedbacks WHERE staff_id = ? AND type IN ('Warn', 'Llamado de Atención')",
+      args: [staffId]
+    });
+    const warnCount = Number(warnRes.rows[0].total || 0);
+    const reachedBaja = type === 'Warn' && warnCount >= MAX_WARNS;
+
     io.emit('feedback:updated', { staffId });
     io.emit('staff:updated');
-    res.status(201).json({ message: 'Feedback agregado.' });
+
+    if (reachedBaja) {
+      io.emit('warn:bajaAlert', {
+        staffId,
+        staffName: staffMember.name,
+        discordId: staffMember.discord_id,
+        warnCount,
+        authorName: req.user.name
+      });
+    }
+
+    res.status(201).json({
+      message: type === 'Warn' ? `Warn registrado (${warnCount}/${MAX_WARNS}).` : 'Feedback agregado.',
+      warn_count: warnCount,
+      reached_baja: reachedBaja,
+      staff_name: staffMember.name
+    });
   } catch (err) {
     console.error('Error al guardar feedback:', err);
     res.status(500).json({ error: 'No se pudo guardar el feedback.' });
@@ -672,10 +716,10 @@ app.delete('/api/feedbacks/:feedbackId', requireAuth, requireAdmin, async (req, 
 
     io.emit('feedback:updated', { staffId });
     io.emit('staff:updated');
-    res.json({ message: 'Feedback eliminado.' });
+    res.json({ message: 'Registro eliminado.' });
   } catch (err) {
     console.error('Error al eliminar feedback:', err);
-    res.status(500).json({ error: 'No se pudo eliminar el feedback.' });
+    res.status(500).json({ error: 'No se pudo eliminar el registro.' });
   }
 });
 
@@ -845,11 +889,17 @@ app.delete('/api/users/:id', requireAuth, requireAccessManager, async (req, res)
 });
 
 // ========================
-// ARRANQUE
+// ARRANQUE Y MIGRACIÓN AUTOMÁTICA DE WARNS
 // ========================
 
 initDB()
-  .then(() => {
+  .then(async () => {
+    try {
+      await db.execute("UPDATE staff_feedbacks SET type = 'Warn' WHERE type = 'Llamado de Atención'");
+    } catch {
+      // Continuar si la tabla está vacía o ya migrada
+    }
+
     server.listen(PORT, () => {
       console.log(`🚀 Censo de Staff corriendo en el puerto ${PORT}`);
     });

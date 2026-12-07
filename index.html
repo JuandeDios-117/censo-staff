@@ -12,11 +12,12 @@
       --surface: rgba(18, 12, 22, 0.92);
       --surface-solid: #120c16;
       --surface-2: #1c1322;
+      --row-bg: rgba(24, 16, 30, 0.88);
       --input-bg: #0b070e;
       --border: rgba(244, 114, 182, 0.16);
       --border-strong: rgba(244, 114, 182, 0.45);
       --text: #f8fafc;
-      --muted: #a196ad;
+      --muted: #a89cb5;
       --pink: #ec4899;
       --pink-bright: #f472b6;
       --pink-deep: #db2777;
@@ -45,7 +46,7 @@
     }
 
     .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
     .text-center { text-align: center; }
 
     /* LÍNEA SUPERIOR ROSA NEÓN */
@@ -65,7 +66,7 @@
       background: rgba(11, 7, 14, 0.88);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      padding: 13px 26px;
+      padding: 13px 28px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -156,10 +157,10 @@
 
     /* SUBBARRA DE NAVEGACIÓN */
     .subnav-bar {
-      background: rgba(15, 10, 20, 0.78);
+      background: rgba(15, 10, 20, 0.82);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 26px;
+      padding: 11px 28px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -177,7 +178,7 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 8px 15px;
+      padding: 8px 16px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
@@ -287,10 +288,7 @@
       margin-bottom: 6px;
     }
 
-    .auth-header p {
-      color: var(--muted);
-      font-size: 0.84rem;
-    }
+    .auth-header p { color: var(--muted); font-size: 0.84rem; }
 
     .auth-toggle-line {
       text-align: center;
@@ -391,7 +389,7 @@
       border-radius: 10px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       transition: 0.18s;
       display: inline-flex;
       align-items: center;
@@ -401,7 +399,7 @@
 
     .btn:hover { transform: translateY(-1px); }
     .btn-full { width: 100%; padding: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 8px; }
 
     .btn-primary {
       background: var(--pink-grad);
@@ -438,30 +436,31 @@
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
+      background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
+      border-color: rgba(239, 68, 68, 0.5);
     }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
 
     /* MAIN */
     .container {
-      max-width: 1500px;
+      max-width: 1640px;
       margin: 0 auto;
-      padding: 24px;
+      padding: 26px 28px 40px;
     }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 20px;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
-      padding: 16px 18px;
+      padding: 17px 20px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -478,27 +477,30 @@
     }
 
     .stat-label { color: var(--muted); font-size: 0.79rem; font-weight: 600; }
-    .stat-card strong { font-size: 1.7rem; letter-spacing: -0.02em; }
+    .stat-card strong { font-size: 1.75rem; letter-spacing: -0.02em; }
     .stat-ok strong { color: var(--green); }
     .stat-warn strong { color: var(--yellow); }
     .stat-low strong { color: var(--orange); }
     .stat-promo strong { color: var(--pink-bright); }
+    .stat-baja { border-color: rgba(239, 68, 68, 0.35); cursor: pointer; transition: 0.18s; }
+    .stat-baja:hover { border-color: rgba(239, 68, 68, 0.75); background: rgba(239, 68, 68, 0.08); }
+    .stat-baja strong { color: #f87171; }
 
     /* BARRA DE BÚSQUEDA Y FILTROS */
     .search-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .search-row-top {
       display: grid;
-      grid-template-columns: 1fr auto auto auto;
+      grid-template-columns: 1fr auto auto auto auto;
       gap: 10px;
     }
 
@@ -508,17 +510,25 @@
       gap: 10px;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1180px) {
       .search-row-top { grid-template-columns: 1fr; }
       .search-row-filters { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
     }
 
+    /* CONTENEDOR DE TABLA ESPACIADO Y CLARO */
     .table-card, .form-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    .censo-table-shell {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      overflow: visible;
     }
 
     .card-header, .form-card-header {
@@ -542,7 +552,7 @@
       color: #fce7f3;
     }
 
-    .form-card form { padding: 22px; }
+    .form-card form { padding: 24px; }
 
     .form-grid {
       display: grid;
@@ -578,11 +588,7 @@
       transition: 0.16s;
     }
 
-    .pick-card:hover {
-      opacity: 0.94;
-      transform: translateY(-1px);
-    }
-
+    .pick-card:hover { opacity: 0.94; transform: translateY(-1px); }
     .pick-card.selected {
       opacity: 1;
       box-shadow: 0 0 0 1px var(--chip-border), 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -598,23 +604,98 @@
 
     .pick-card .emoji-ico { font-size: 1.05rem; }
 
-    /* TABLA */
-    .table-responsive { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
+    /* TABLA GENERAL TIPO FILAS-TARJETA (SIN APRETAR) */
+    .table-responsive {
+      overflow-x: auto;
+      padding-bottom: 6px;
     }
 
-    th, td {
-      padding: 14px 15px;
+    table.censo-table {
+      width: 100%;
+      min-width: 1260px;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+      font-size: 0.88rem;
+    }
+
+    table.censo-table thead th {
+      background: rgba(24, 15, 31, 0.95);
+      color: #f5d0fe;
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 14px 18px;
+      text-align: left;
+      white-space: nowrap;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.censo-table thead th:first-child {
+      border-left: 1px solid var(--border);
+      border-radius: 14px 0 0 14px;
+    }
+
+    table.censo-table thead th:last-child {
+      border-right: 1px solid var(--border);
+      border-radius: 0 14px 14px 0;
+    }
+
+    table.censo-table tbody tr td {
+      background: var(--row-bg);
+      padding: 18px 18px;
+      vertical-align: top;
+      border-top: 1px solid rgba(244, 114, 182, 0.14);
+      border-bottom: 1px solid rgba(244, 114, 182, 0.14);
+      transition: background 0.16s, border-color 0.16s;
+    }
+
+    table.censo-table tbody tr td:first-child {
+      border-left: 1px solid rgba(244, 114, 182, 0.14);
+      border-radius: 15px 0 0 15px;
+    }
+
+    table.censo-table tbody tr td:last-child {
+      border-right: 1px solid rgba(244, 114, 182, 0.14);
+      border-radius: 0 15px 15px 0;
+    }
+
+    table.censo-table tbody tr:hover td {
+      background: rgba(34, 21, 42, 0.96);
+      border-color: rgba(244, 114, 182, 0.35);
+    }
+
+    /* FILA EN ALERTA DE BAJA (3+ WARNS) */
+    table.censo-table tbody tr.row-baja td {
+      background: rgba(48, 14, 22, 0.92);
+      border-top-color: rgba(239, 68, 68, 0.55);
+      border-bottom-color: rgba(239, 68, 68, 0.55);
+    }
+
+    table.censo-table tbody tr.row-baja td:first-child {
+      border-left: 3px solid #ef4444;
+    }
+
+    table.censo-table tbody tr.row-baja td:last-child {
+      border-right-color: rgba(239, 68, 68, 0.55);
+    }
+
+    /* TABLA ESTÁNDAR (ACCESOS) */
+    table.standard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    table.standard-table th, table.standard-table td {
+      padding: 15px 18px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
 
-    th {
+    table.standard-table th {
       background: rgba(28, 19, 34, 0.9);
       color: #f5d0fe;
       font-weight: 700;
@@ -624,43 +705,53 @@
       white-space: nowrap;
     }
 
-    tbody tr { transition: background 0.15s; }
-    tbody tr:hover td { background: rgba(236, 72, 153, 0.05); }
+    table.standard-table tbody tr:hover td { background: rgba(236, 72, 153, 0.05); }
 
     .empty-cell {
-      text-align: center;
+      text-align: center !important;
       color: var(--muted);
-      padding: 36px;
+      padding: 40px !important;
     }
 
+    /* CELDAS CON JERARQUÍA CLARA */
+    .col-staff { min-width: 215px; }
+    .col-rank { min-width: 230px; }
+    .col-areas { min-width: 250px; }
+    .col-subs { min-width: 230px; }
+    .col-warns { min-width: 130px; text-align: center !important; }
+    .col-status { min-width: 165px; }
+    .col-actions { min-width: 175px; }
+
     .staff-name-link {
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       color: #fff;
       cursor: pointer;
+      line-height: 1.25;
     }
 
     .staff-name-link:hover { color: var(--pink-bright); text-decoration: underline; }
 
     .discord-copy {
       display: inline-block;
-      margin-top: 4px;
+      margin-top: 6px;
       font-family: 'Consolas', monospace;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: #f9a8d4;
       background: rgba(236, 72, 153, 0.12);
       border: 1px solid rgba(244, 114, 182, 0.32);
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 3px 8px;
+      border-radius: 7px;
       cursor: pointer;
     }
 
     .discord-copy:hover { background: rgba(236, 72, 153, 0.25); }
 
     .join-meta {
-      margin-top: 5px;
-      font-size: 0.74rem;
+      margin-top: 8px;
+      font-size: 0.76rem;
       color: var(--muted);
+      line-height: 1.4;
     }
 
     /* BADGES DE RANGO ESTILO DISCORD */
@@ -668,9 +759,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       font-weight: 700;
       white-space: nowrap;
       border: 1.5px solid var(--r-border, #38bdf8);
@@ -680,35 +771,35 @@
     }
 
     .promo-box {
-      margin-top: 7px;
-      min-width: 175px;
+      margin-top: 10px;
+      max-width: 225px;
     }
 
     .promo-text {
       display: flex;
       justify-content: space-between;
-      font-size: 0.73rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .promo-ready-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
+      gap: 5px;
+      font-size: 0.73rem;
       font-weight: 700;
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.16);
       border: 1px solid rgba(16, 185, 129, 0.5);
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .progress-track {
       width: 100%;
-      height: 6px;
+      height: 7px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       overflow: hidden;
@@ -724,26 +815,36 @@
       background: linear-gradient(90deg, #10b981, #34d399);
     }
 
-    /* CHIPS DE ÁREAS Y SUBRANGOS */
-    .chip-group-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    /* ÁREAS Y SUBRANGOS CON ETIQUETAS CLARAS */
+    .area-block {
+      margin-bottom: 9px;
+    }
+
+    .area-block:last-child { margin-bottom: 0; }
+
+    .mini-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
 
     .chip-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
     }
 
     .tag-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--c-border, var(--border));
       background: var(--c-bg, var(--surface-2));
@@ -751,12 +852,92 @@
       white-space: nowrap;
     }
 
+    /* BADGE DE WARNS */
+    .warn-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 78px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s;
+      border: 1.5px solid transparent;
+    }
+
+    .warn-pill:hover { transform: scale(1.04); }
+
+    .warn-0 {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .warn-1 {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .warn-2 {
+      background: rgba(249, 115, 22, 0.2);
+      border-color: rgba(249, 115, 22, 0.65);
+      color: #fdba74;
+    }
+
+    .warn-3 {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #ef4444;
+      color: #fecaca;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.45);
+      animation: pulseWarn 1.8s infinite;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.8); }
+    }
+
+    .baja-mini-tag {
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fecaca;
+      background: #dc2626;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
     .status-select {
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      width: 100%;
+      padding: 7px 11px;
+      font-size: 0.81rem;
       font-weight: 700;
       border-radius: 999px;
       cursor: pointer;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .action-row-icons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .action-group {
@@ -765,11 +946,11 @@
       flex-wrap: wrap;
     }
 
-    /* MODAL EXPEDIENTE Y FEEDBACKS */
+    /* MODALES */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 3, 10, 0.82);
+      background: rgba(6, 3, 10, 0.84);
       backdrop-filter: blur(7px);
       display: flex;
       align-items: center;
@@ -780,13 +961,19 @@
 
     .modal-card {
       width: 100%;
-      max-width: 740px;
+      max-width: 760px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface-solid);
       border: 1px solid rgba(244, 114, 182, 0.42);
       border-radius: 18px;
-      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-card.alert-baja-card {
+      max-width: 520px;
+      border: 2px solid #ef4444;
+      box-shadow: 0 25px 75px rgba(239, 68, 68, 0.32);
     }
 
     .modal-header {
@@ -811,7 +998,7 @@
 
     .dossier-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 10px;
     }
 
@@ -827,6 +1014,19 @@
       color: var(--muted);
       font-size: 0.74rem;
       margin-bottom: 4px;
+    }
+
+    .baja-alert-banner {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid #ef4444;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #fecaca;
     }
 
     .feedback-form-box {
@@ -875,7 +1075,7 @@
       padding: 12px 18px;
       border-radius: 12px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      z-index: 120;
+      z-index: 140;
       font-size: 0.86rem;
       font-weight: 600;
     }
@@ -896,7 +1096,7 @@
           <span class="pink-word">ORIGEN</span>
           <span class="sub-word">ROLEPLAY</span>
         </div>
-        <div class="brand-sub">Control Administrativo de Censo, Jerarquía, Ascensos, Encargados y Feedbacks</div>
+        <div class="brand-sub">Control Administrativo de Censo, Jerarquía, Ascensos, Warns y Feedbacks</div>
       </div>
     </div>
 
@@ -1016,6 +1216,10 @@
             <span class="stat-label">🟠 Bajo Rendimiento</span>
             <strong id="stat-bajo">0</strong>
           </div>
+          <div class="stat-card stat-baja" id="card-stat-baja" title="Clic para filtrar Staff con 3 o más Warns">
+            <span class="stat-label">🚨 En Baja (3+ Warns)</span>
+            <strong id="stat-baja">0</strong>
+          </div>
         </div>
 
         <div class="search-panel">
@@ -1023,9 +1227,10 @@
             <input
               type="text"
               id="filter-search"
-              placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango (ej. ilegales, vehiculo, dar roles, ventas)..."
+              placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango..."
             />
             <button id="btn-only-ready" class="btn btn-secondary" type="button">🚀 Ascensos</button>
+            <button id="btn-only-baja" class="btn btn-secondary" type="button">🚨 3 Warns (Baja)</button>
             <button id="btn-sort" class="btn btn-secondary" type="button">⬆️ Menor a Mayor</button>
             <button id="btn-clear-filters" class="btn btn-pink-soft" type="button">✖ Limpiar</button>
           </div>
@@ -1038,21 +1243,22 @@
           </div>
         </div>
 
-        <div class="table-card">
+        <div class="censo-table-shell">
           <div class="table-responsive">
-            <table>
+            <table class="censo-table">
               <thead>
                 <tr>
-                  <th>Staff / Ingreso</th>
-                  <th>Rango &amp; Tiempo de Ascenso</th>
-                  <th>Encargado / Principal</th>
-                  <th>Subrangos / Permisos</th>
-                  <th>Estado</th>
-                  <th>Feedbacks y Acciones</th>
+                  <th class="col-staff">Staff / Ingreso</th>
+                  <th class="col-rank">Rango &amp; Ascenso</th>
+                  <th class="col-areas">Encargados &amp; Principales</th>
+                  <th class="col-subs">Subrangos / Permisos</th>
+                  <th class="col-warns">Warns (3 = Baja)</th>
+                  <th class="col-status">Estado</th>
+                  <th class="col-actions">Acciones</th>
                 </tr>
               </thead>
               <tbody id="staff-tbody">
-                <tr><td colspan="6" class="empty-cell">Cargando censo...</td></tr>
+                <tr><td colspan="7" class="empty-cell">Cargando censo...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1145,7 +1351,7 @@
           <div id="access-mode-banner" class="access-banner"></div>
 
           <div class="table-responsive" style="margin-top:14px;">
-            <table>
+            <table class="standard-table">
               <thead>
                 <tr>
                   <th>Nombre</th>
@@ -1163,18 +1369,26 @@
     </main>
   </div>
 
-  <!-- MODAL DE EXPEDIENTE Y FEEDBACKS -->
+  <!-- MODAL DE EXPEDIENTE, WARNS Y FEEDBACKS -->
   <div id="dossier-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="modal-staff-name" style="font-size:1.2rem; margin-bottom:6px;"></h3>
+          <h3 id="modal-staff-name" style="font-size:1.25rem; margin-bottom:8px;"></h3>
           <div id="modal-staff-badges" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"></div>
         </div>
         <button id="btn-close-modal" class="btn btn-secondary btn-sm" type="button">✖ Cerrar</button>
       </div>
 
       <div class="modal-body">
+        <div id="modal-baja-banner" class="baja-alert-banner hidden">
+          <div>
+            <strong style="font-size:0.95rem;">🚨 3er AVISO ALCANZADO — CORRESPONDE BAJA</strong>
+            <div id="modal-baja-sub" style="font-size:0.83rem; margin-top:3px;"></div>
+          </div>
+          <div id="modal-baja-actions" class="action-group"></div>
+        </div>
+
         <div class="dossier-grid" id="modal-dossier-info"></div>
 
         <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(236,72,153,0.1); border:1px solid rgba(244,114,182,0.4); padding:12px 14px; border-radius:12px;">
@@ -1188,26 +1402,46 @@
         </div>
 
         <div id="feedback-form-wrapper" class="feedback-form-box hidden">
-          <h4 style="font-size:0.92rem; margin-bottom:10px;">💬 Agregar Nuevo Feedback</h4>
+          <h4 style="font-size:0.94rem; margin-bottom:10px;">💬 Agregar Nuevo Feedback o Warn</h4>
           <form id="feedback-form">
             <div class="form-grid" style="margin-bottom:10px;">
               <div class="form-group" style="margin-bottom:0;">
-                <label for="feedback-type">Tipo de Feedback</label>
+                <label for="feedback-type">Tipo de Registro</label>
                 <select id="feedback-type"></select>
               </div>
             </div>
             <div class="form-group" style="margin-bottom:10px;">
-              <label for="feedback-comment">Detalle / Comentario</label>
-              <textarea id="feedback-comment" rows="3" placeholder="Ej. Excelente atención en reportes durante la semana, muy activo en soporte..." required></textarea>
+              <label for="feedback-comment">Detalle / Motivo</label>
+              <textarea id="feedback-comment" rows="3" placeholder="Ej. Motivo del Warn o evaluación semanal del staff..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm">➕ Registrar Feedback</button>
+            <button type="submit" class="btn btn-primary btn-sm">➕ Registrar en Expediente</button>
           </form>
         </div>
 
         <div>
-          <h4 style="font-size:0.95rem; margin-bottom:10px;">📜 Historial de Feedbacks (<span id="modal-fb-count">0</span>)</h4>
+          <h4 style="font-size:0.95rem; margin-bottom:10px;">📜 Historial de Feedbacks y Warns (<span id="modal-fb-count">0</span>)</h4>
           <div id="feedback-list" class="feedback-list"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE ALERTA DE 3er WARN (BAJA) -->
+  <div id="baja-alert-modal" class="modal-backdrop hidden" style="z-index:110;">
+    <div class="modal-card alert-baja-card">
+      <div class="modal-header" style="background:rgba(239,68,68,0.14); border-bottom-color:rgba(239,68,68,0.4);">
+        <div>
+          <h3 style="color:#fecaca; font-size:1.15rem;">🚨 AVISO DE 3er WARN — BAJA DE STAFF</h3>
+        </div>
+        <button id="btn-close-baja-alert" class="btn btn-secondary btn-sm" type="button">✖</button>
+      </div>
+      <div class="modal-body text-center">
+        <div style="font-size:2.8rem;">⚠️🚨</div>
+        <p id="baja-alert-message" style="font-size:0.98rem; line-height:1.55; color:#f8fafc;"></p>
+        <p class="muted" style="font-size:0.84rem;">
+          Al acumular <strong>3 Warns</strong> corresponde aplicar baja del equipo administrativo. Puedes marcarlo como Inactivo o darlo de baja definitiva del censo.
+        </p>
+        <div id="baja-alert-buttons" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px;"></div>
       </div>
     </div>
   </div>
@@ -1226,6 +1460,7 @@
     let usersList = [];
     let sortAsc = true;
     let onlyReadyFilter = false;
+    let onlyBajaFilter = false;
     let activeModalStaffId = null;
 
     const authScreen = document.getElementById('auth-screen');
@@ -1320,7 +1555,7 @@
       toastEl.textContent = msg;
       toastEl.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3500);
     }
 
     function escapeHtml(str) {
@@ -1541,6 +1776,7 @@
       usersList = [];
       localStorage.removeItem('staff_token');
       closeModal();
+      closeBajaAlertModal();
       showAuthScreen();
     }
 
@@ -1591,11 +1827,13 @@
     }
 
     function renderStats() {
+      const maxW = config.maxWarns || 3;
       document.getElementById('stat-total').textContent = staffList.length;
       document.getElementById('stat-operativo').textContent = staffList.filter((s) => s.status === 'Operativo').length;
       document.getElementById('stat-ready').textContent = staffList.filter((s) => getPromoInfo(s).isReady).length;
       document.getElementById('stat-ausencia').textContent = staffList.filter((s) => s.status === 'Ausencia').length;
       document.getElementById('stat-bajo').textContent = staffList.filter((s) => s.status === 'Bajo Rendimiento').length;
+      document.getElementById('stat-baja').textContent = staffList.filter((s) => (s.warn_count || 0) >= maxW).length;
     }
 
     function renderColoredChip(name, metaList) {
@@ -1616,6 +1854,7 @@
       const fPrin = document.getElementById('filter-principal').value;
       const fSub = document.getElementById('filter-subrango').value;
       const fStatus = document.getElementById('filter-status').value;
+      const maxW = config.maxWarns || 3;
 
       const filtered = staffList.filter((s) => {
         if (q) {
@@ -1635,6 +1874,7 @@
         if (fSub && !s.subrangos.includes(fSub)) return false;
         if (fStatus && s.status !== fStatus) return false;
         if (onlyReadyFilter && !getPromoInfo(s).isReady) return false;
+        if (onlyBajaFilter && (s.warn_count || 0) < maxW) return false;
         return true;
       });
 
@@ -1649,9 +1889,10 @@
       const tbody = document.getElementById('staff-tbody');
       const rows = getFilteredStaff();
       const canEdit = ['owner', 'admin'].includes(currentUser.role);
+      const maxW = config.maxWarns || 3;
 
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No hay miembros que coincidan con los filtros o búsqueda.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No hay miembros que coincidan con los filtros o búsqueda.</td></tr>';
         return;
       }
 
@@ -1659,6 +1900,10 @@
         .map((s) => {
           const promo = getPromoInfo(s);
           const statusMeta = config.statusMeta.find((st) => st.name === s.status) || config.statusMeta[0];
+          const warns = Number(s.warn_count || 0);
+          const isBaja = warns >= maxW;
+          const warnClass = warns >= maxW ? 'warn-3' : warns === 2 ? 'warn-2' : warns === 1 ? 'warn-1' : 'warn-0';
+          const warnIcon = warns >= maxW ? '🚨' : warns > 0 ? '⚠️' : '✅';
 
           let promoHtml = '';
           if (promo.isMax) {
@@ -1676,7 +1921,7 @@
                 ${
                   promo.isReady
                     ? `<span class="promo-ready-pill">🚀 Listo para ${escapeHtml(promo.rankMeta.nextRank)}</span>`
-                    : `<div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">Faltan ${promo.remainingDays}d (${promo.rankMeta.weeksToPromote} sem)</div>`
+                    : `<div style="font-size:0.73rem; color:var(--muted); margin-top:4px;">Faltan ${promo.remainingDays}d (${promo.rankMeta.weeksToPromote} sem)</div>`
                 }
               </div>
             `;
@@ -1684,18 +1929,37 @@
 
           const areasParts = [];
           if (s.principal_de.length > 0) {
-            areasParts.push(`<div class="chip-list">${s.principal_de.map((p) => renderColoredChip(p, config.principalMeta)).join('')}</div>`);
+            areasParts.push(`
+              <div class="area-block">
+                <span class="mini-label">👑 Principal</span>
+                <div class="chip-list">${s.principal_de.map((p) => renderColoredChip(p, config.principalMeta)).join('')}</div>
+              </div>
+            `);
           }
           if (s.encargado_de.length > 0) {
-            areasParts.push(`<div class="chip-list">${s.encargado_de.map((e) => renderColoredChip(e, config.encargadoMeta)).join('')}</div>`);
+            areasParts.push(`
+              <div class="area-block">
+                <span class="mini-label">📌 Encargado</span>
+                <div class="chip-list">${s.encargado_de.map((e) => renderColoredChip(e, config.encargadoMeta)).join('')}</div>
+              </div>
+            `);
           }
           const areasHtml = areasParts.length
-            ? `<div class="chip-group-stack">${areasParts.join('')}</div>`
+            ? areasParts.join('')
             : '<span class="muted">Sin área asignada</span>';
 
           const subHtml = s.subrangos.length
             ? `<div class="chip-list">${s.subrangos.map((sr) => renderColoredChip(sr, config.subrangosMeta)).join('')}</div>`
             : '<span class="muted">Ninguno</span>';
+
+          const warnHtml = `
+            <div class="warn-stack">
+              <span class="warn-pill ${warnClass}" title="Ver o registrar Warns" onclick="openDossier(${s.id}, 'Warn')">
+                ${warnIcon} ${warns} / ${maxW}
+              </span>
+              ${isBaja ? '<span class="baja-mini-tag">3er Aviso · Baja</span>' : ''}
+            </div>
+          `;
 
           const statusHtml = canEdit
             ? `<select class="status-select" style="color:${statusMeta.color}; border-color:${statusMeta.border}; background:${statusMeta.bg};" onchange="changeStaffStatus(${s.id}, this.value)">
@@ -1710,32 +1974,40 @@
               ? `<button class="btn btn-success btn-sm" title="Ascender al siguiente rango" onclick="promoteStaff(${s.id})">⬆️</button>`
               : '';
 
-          const editBtns = canEdit
-            ? `${promoteBtn}
-               <button class="btn btn-secondary btn-sm" title="Editar" onclick="editStaff(${s.id})">✏️</button>
-               <button class="btn btn-danger btn-sm" title="Eliminar" onclick="deleteStaff(${s.id})">🗑️</button>`
+          const quickWarnBtn = canEdit
+            ? `<button class="btn btn-warning btn-sm" title="Poner Warn" onclick="openDossier(${s.id}, 'Warn')">⚠️</button>`
+            : '';
+
+          const editIcons = canEdit
+            ? `<div class="action-row-icons">
+                 ${quickWarnBtn}
+                 ${promoteBtn}
+                 <button class="btn btn-secondary btn-sm" title="Editar" onclick="editStaff(${s.id})">✏️</button>
+                 <button class="btn btn-danger btn-sm" title="Eliminar / Baja" onclick="deleteStaff(${s.id})">🗑️</button>
+               </div>`
             : '';
 
           return `
-            <tr>
-              <td>
+            <tr class="${isBaja ? 'row-baja' : ''}">
+              <td class="col-staff">
                 <div class="staff-name-link" onclick="openDossier(${s.id})">${escapeHtml(s.name)}</div>
                 <span class="discord-copy" title="Clic para copiar ID" onclick="copyText('${escapeHtml(s.discord_id)}')">
                   ${escapeHtml(s.discord_id)}
                 </span>
-                <div class="join-meta">📅 Ingreso: ${formatDateShort(s.joined_at)} (${formatDuration(promo.daysJoined)})</div>
+                <div class="join-meta">📅 Ingreso: ${formatDateShort(s.joined_at)}<br/>⏱️ Antigüedad: ${formatDuration(promo.daysJoined)}</div>
               </td>
-              <td>
+              <td class="col-rank">
                 ${renderRankBadge(s.rank)}
                 ${promoHtml}
               </td>
-              <td>${areasHtml}</td>
-              <td>${subHtml}</td>
-              <td>${statusHtml}</td>
-              <td>
-                <div class="action-group">
-                  <button class="btn btn-pink-soft btn-sm" onclick="openDossier(${s.id})">💬 Feedbacks (${s.feedback_count})</button>
-                  ${editBtns}
+              <td class="col-areas">${areasHtml}</td>
+              <td class="col-subs">${subHtml}</td>
+              <td class="col-warns">${warnHtml}</td>
+              <td class="col-status">${statusHtml}</td>
+              <td class="col-actions">
+                <div class="actions-stack">
+                  <button class="btn btn-pink-soft btn-sm" onclick="openDossier(${s.id})">💬 Expediente (${s.feedback_count})</button>
+                  ${editIcons}
                 </div>
               </td>
             </tr>
@@ -1804,10 +2076,11 @@
     window.deleteStaff = async (id) => {
       const member = staffList.find((s) => s.id === id);
       if (!member) return;
-      if (!confirm(`¿Seguro que deseas eliminar a ${member.name} y todos sus feedbacks?`)) return;
+      if (!confirm(`¿Seguro que deseas dar de baja y eliminar a ${member.name} junto con todos sus feedbacks y warns?`)) return;
       try {
         await api(`/api/staff/${id}`, { method: 'DELETE' });
-        showToast(`${member.name} eliminado del censo.`);
+        closeBajaAlertModal();
+        showToast(`${member.name} dado de baja del censo.`);
       } catch (err) {
         showToast(err.message);
       }
@@ -1867,20 +2140,40 @@
     ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
       .forEach((id) => document.getElementById(id).addEventListener('input', renderStaffTable));
 
+    function syncQuickFilterButtons() {
+      const readyBtn = document.getElementById('btn-only-ready');
+      readyBtn.classList.toggle('btn-success', onlyReadyFilter);
+      readyBtn.classList.toggle('btn-secondary', !onlyReadyFilter);
+
+      const bajaBtn = document.getElementById('btn-only-baja');
+      bajaBtn.classList.toggle('btn-danger', onlyBajaFilter);
+      bajaBtn.classList.toggle('btn-secondary', !onlyBajaFilter);
+    }
+
     document.getElementById('btn-clear-filters').addEventListener('click', () => {
       ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
         .forEach((id) => (document.getElementById(id).value = ''));
       onlyReadyFilter = false;
-      const readyBtn = document.getElementById('btn-only-ready');
-      readyBtn.classList.remove('btn-success');
-      readyBtn.classList.add('btn-secondary');
+      onlyBajaFilter = false;
+      syncQuickFilterButtons();
       renderStaffTable();
     });
 
-    document.getElementById('btn-only-ready').addEventListener('click', (e) => {
+    document.getElementById('btn-only-ready').addEventListener('click', () => {
       onlyReadyFilter = !onlyReadyFilter;
-      e.target.classList.toggle('btn-success', onlyReadyFilter);
-      e.target.classList.toggle('btn-secondary', !onlyReadyFilter);
+      syncQuickFilterButtons();
+      renderStaffTable();
+    });
+
+    document.getElementById('btn-only-baja').addEventListener('click', () => {
+      onlyBajaFilter = !onlyBajaFilter;
+      syncQuickFilterButtons();
+      renderStaffTable();
+    });
+
+    document.getElementById('card-stat-baja').addEventListener('click', () => {
+      onlyBajaFilter = !onlyBajaFilter;
+      syncQuickFilterButtons();
       renderStaffTable();
     });
 
@@ -1891,12 +2184,15 @@
     });
 
     // ========================
-    // MODAL EXPEDIENTE & FEEDBACKS
+    // MODAL EXPEDIENTE, WARNS & FEEDBACKS
     // ========================
 
-    window.openDossier = async (staffId) => {
+    window.openDossier = async (staffId, preselectType = null) => {
       activeModalStaffId = staffId;
       document.getElementById('dossier-modal').classList.remove('hidden');
+      if (preselectType) {
+        document.getElementById('feedback-type').value = preselectType;
+      }
       refreshActiveModal();
       await loadFeedbacks(staffId);
     };
@@ -1911,13 +2207,32 @@
       const promo = getPromoInfo(member);
       const canEdit = ['owner', 'admin'].includes(currentUser.role);
       const statusMeta = config.statusMeta.find((st) => st.name === member.status) || config.statusMeta[0];
+      const maxW = config.maxWarns || 3;
+      const warns = Number(member.warn_count || 0);
+      const isBaja = warns >= maxW;
 
       document.getElementById('modal-staff-name').textContent = member.name;
       document.getElementById('modal-staff-badges').innerHTML = `
         ${renderRankBadge(member.rank)}
         <span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>
+        <span class="tag-chip" style="--c-color:${isBaja ? '#fecaca' : warns > 0 ? '#fcd34d' : '#6ee7b7'}; --c-border:${isBaja ? '#ef4444' : warns > 0 ? '#f59e0b' : '#10b981'}; --c-bg:${isBaja ? 'rgba(239,68,68,0.24)' : warns > 0 ? 'rgba(245,158,11,0.16)' : 'rgba(16,185,129,0.14)'};">
+          ${isBaja ? '🚨' : '⚠️'} Warns: ${warns} / ${maxW}
+        </span>
         <span class="discord-copy" style="margin-top:0;" onclick="copyText('${escapeHtml(member.discord_id)}')">ID: ${escapeHtml(member.discord_id)}</span>
       `;
+
+      const bajaBanner = document.getElementById('modal-baja-banner');
+      if (isBaja) {
+        bajaBanner.classList.remove('hidden');
+        document.getElementById('modal-baja-sub').textContent =
+          `${member.name} acumula ${warns}/${maxW} Warns. De acuerdo a la normativa corresponde baja del Staff.`;
+        document.getElementById('modal-baja-actions').innerHTML = canEdit
+          ? `<button class="btn btn-warning btn-sm" onclick="changeStaffStatus(${member.id}, 'Inactivo')">🔴 Marcar Inactivo</button>
+             <button class="btn btn-danger btn-sm" onclick="deleteStaff(${member.id})">🗑️ Dar de Baja</button>`
+          : '';
+      } else {
+        bajaBanner.classList.add('hidden');
+      }
 
       document.getElementById('modal-dossier-info').innerHTML = `
         <div class="dossier-box">
@@ -1934,6 +2249,11 @@
           <small>🎯 Meta de Ascenso</small>
           <strong>${promo.isMax ? '👑 Rango Máximo' : `${promo.rankMeta.weeksToPromote} semanas (${promo.requiredDays}d)`}</strong>
           <div class="muted">${promo.isMax ? 'Sin próximo nivel' : promo.isReady ? '✅ Tiempo cumplido' : `Faltan ${promo.remainingDays} días`}</div>
+        </div>
+        <div class="dossier-box" style="${isBaja ? 'border-color:#ef4444; background:rgba(239,68,68,0.12);' : ''}">
+          <small>⚠️ Conteo de Warns</small>
+          <strong style="color:${isBaja ? '#fca5a5' : warns > 0 ? '#fcd34d' : '#6ee7b7'};">${warns} / ${maxW}</strong>
+          <div class="muted">${isBaja ? '🚨 Límite superado (Baja)' : `Restan ${maxW - warns} para baja`}</div>
         </div>
       `;
 
@@ -1960,14 +2280,14 @@
 
     async function loadFeedbacks(staffId) {
       const listEl = document.getElementById('feedback-list');
-      listEl.innerHTML = '<div class="muted">Cargando feedbacks...</div>';
+      listEl.innerHTML = '<div class="muted">Cargando expediente...</div>';
       try {
         const items = await api(`/api/staff/${staffId}/feedbacks`);
         document.getElementById('modal-fb-count').textContent = items.length;
         const canEdit = ['owner', 'admin'].includes(currentUser.role);
 
         if (items.length === 0) {
-          listEl.innerHTML = '<div class="muted" style="text-align:center; padding:18px;">Aún no hay feedbacks registrados para este miembro.</div>';
+          listEl.innerHTML = '<div class="muted" style="text-align:center; padding:18px;">Aún no hay feedbacks ni warns registrados para este miembro.</div>';
           return;
         }
 
@@ -1999,6 +2319,30 @@
       }
     }
 
+    function openBajaAlertModal(staffId, staffName, warnCount) {
+      const maxW = config.maxWarns || 3;
+      const canEdit = ['owner', 'admin'].includes(currentUser.role);
+      document.getElementById('baja-alert-message').innerHTML =
+        `<strong>${escapeHtml(staffName)}</strong> acaba de llegar a <strong>${warnCount} / ${maxW} Warns</strong> (3er aviso).`;
+
+      document.getElementById('baja-alert-buttons').innerHTML = canEdit
+        ? `<button class="btn btn-warning" onclick="changeStaffStatus(${staffId}, 'Inactivo'); closeBajaAlertModal();">🔴 Marcar Inactivo</button>
+           <button class="btn btn-danger" onclick="deleteStaff(${staffId})">🗑️ Dar de Baja (Eliminar)</button>
+           <button class="btn btn-secondary" onclick="closeBajaAlertModal()">Entendido</button>`
+        : `<button class="btn btn-primary" onclick="closeBajaAlertModal()">Entendido</button>`;
+
+      document.getElementById('baja-alert-modal').classList.remove('hidden');
+    }
+
+    window.closeBajaAlertModal = () => {
+      document.getElementById('baja-alert-modal').classList.add('hidden');
+    };
+
+    document.getElementById('btn-close-baja-alert').addEventListener('click', closeBajaAlertModal);
+    document.getElementById('baja-alert-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'baja-alert-modal') closeBajaAlertModal();
+    });
+
     document.getElementById('btn-modal-promote').addEventListener('click', () => {
       if (activeModalStaffId) promoteStaff(activeModalStaffId);
     });
@@ -2006,27 +2350,32 @@
     document.getElementById('feedback-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!activeModalStaffId) return;
+      const targetId = activeModalStaffId;
       const type = document.getElementById('feedback-type').value;
       const comment = document.getElementById('feedback-comment').value.trim();
       if (!comment) return;
 
       try {
-        await api(`/api/staff/${activeModalStaffId}/feedbacks`, {
+        const res = await api(`/api/staff/${targetId}/feedbacks`, {
           method: 'POST',
           body: JSON.stringify({ type, comment })
         });
         document.getElementById('feedback-comment').value = '';
-        showToast('Feedback guardado.');
+        showToast(res.message || 'Registro guardado.');
+
+        if (res.reached_baja) {
+          openBajaAlertModal(targetId, res.staff_name, res.warn_count);
+        }
       } catch (err) {
         showToast(err.message);
       }
     });
 
     window.deleteFeedback = async (feedbackId) => {
-      if (!confirm('¿Eliminar este feedback?')) return;
+      if (!confirm('¿Eliminar este registro del expediente?')) return;
       try {
         await api(`/api/feedbacks/${feedbackId}`, { method: 'DELETE' });
-        showToast('Feedback eliminado.');
+        showToast('Registro eliminado.');
       } catch (err) {
         showToast(err.message);
       }
@@ -2181,6 +2530,12 @@
     socket.on('feedback:updated', ({ staffId }) => {
       if (activeModalStaffId === staffId) {
         loadFeedbacks(staffId);
+      }
+    });
+
+    socket.on('warn:bajaAlert', ({ staffName, warnCount }) => {
+      if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
+        showToast(`🚨 3er Aviso (Baja): ${staffName} alcanzó ${warnCount}/3 Warns.`);
       }
     });
 
