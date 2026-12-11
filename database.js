@@ -11,7 +11,8 @@ async function initDB() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       discord_id TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
+      avatar_url TEXT DEFAULT '',
+      password_hash TEXT NOT NULL DEFAULT '',
       role TEXT NOT NULL DEFAULT 'pendiente',
       can_manage_access INTEGER NOT NULL DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -31,6 +32,7 @@ async function initDB() {
       status TEXT NOT NULL DEFAULT 'Operativo',
       joined_at TEXT DEFAULT '',
       rank_obtained_at TEXT DEFAULT '',
+      orientations INTEGER NOT NULL DEFAULT 0,
       notes TEXT DEFAULT '',
       updated_by TEXT DEFAULT '',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -50,23 +52,40 @@ async function initDB() {
     )
   `);
 
-  // Migraciones seguras para bases de datos ya existentes en Turso
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS staff_departures (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      discord_id TEXT NOT NULL,
+      rank TEXT NOT NULL,
+      rank_level INTEGER NOT NULL DEFAULT 1,
+      departure_type TEXT NOT NULL DEFAULT 'Baja Voluntaria',
+      reason TEXT NOT NULL,
+      joined_at TEXT DEFAULT '',
+      departed_at TEXT NOT NULL,
+      warns_at_departure INTEGER NOT NULL DEFAULT 0,
+      orientations_at_departure INTEGER NOT NULL DEFAULT 0,
+      areas_summary TEXT DEFAULT '',
+      processed_by TEXT NOT NULL,
+      processed_by_discord_id TEXT DEFAULT '',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   const safeMigrations = [
     "ALTER TABLE staff ADD COLUMN joined_at TEXT DEFAULT ''",
     "ALTER TABLE staff ADD COLUMN rank_obtained_at TEXT DEFAULT ''",
-    "ALTER TABLE users ADD COLUMN can_manage_access INTEGER NOT NULL DEFAULT 0"
+    'ALTER TABLE staff ADD COLUMN orientations INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE users ADD COLUMN can_manage_access INTEGER NOT NULL DEFAULT 0',
+    "ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT ''"
   ];
 
   for (const sql of safeMigrations) {
-    try {
-      await db.execute(sql);
-    } catch {
-      // La columna ya existe
-    }
+    try { await db.execute(sql); } catch {}
   }
 
   const mode = process.env.TURSO_DATABASE_URL ? 'Turso (Nube)' : 'SQLite Local';
-  console.log(`✅ Base de datos lista en modo: ${mode}`);
+  console.log(`✅ Base de datos Staff lista en modo: ${mode}`);
 }
 
 module.exports = { db, initDB };

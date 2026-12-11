@@ -5,1086 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STAFF ORIGEN ROLEPLAY · Censo General</title>
   <link rel="icon" type="image/png" href="/logo.png" />
-  <style>
-    :root {
-      --bg: #08050b;
-      --bg-2: #0f0a14;
-      --surface: rgba(18, 12, 22, 0.92);
-      --surface-solid: #120c16;
-      --surface-2: #1c1322;
-      --row-bg: rgba(24, 16, 30, 0.88);
-      --input-bg: #0b070e;
-      --border: rgba(244, 114, 182, 0.16);
-      --border-strong: rgba(244, 114, 182, 0.45);
-      --text: #f8fafc;
-      --muted: #a89cb5;
-      --pink: #ec4899;
-      --pink-bright: #f472b6;
-      --pink-deep: #db2777;
-      --pink-grad: linear-gradient(90deg, #f43f5e 0%, #ec4899 50%, #db2777 100%);
-      --green: #10b981;
-      --yellow: #f59e0b;
-      --orange: #f97316;
-      --red: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background:
-        radial-gradient(circle at 20% -5%, rgba(236, 72, 153, 0.2), transparent 42%),
-        radial-gradient(circle at 82% 10%, rgba(219, 39, 119, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 105%, rgba(190, 24, 93, 0.14), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
-    .text-center { text-align: center; }
-
-    /* LÍNEA SUPERIOR ROSA NEÓN */
-    .neon-top-line {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, #9d174d, #f472b6, #ec4899, #f472b6, #9d174d);
-      box-shadow: 0 0 16px rgba(236, 72, 153, 0.85);
-      z-index: 100;
-    }
-
-    /* CABECERA COMPARTIDA ESTILO ORIGEN ROLEPLAY */
-    .brand-header {
-      background: rgba(11, 7, 14, 0.88);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 13px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      position: sticky;
-      top: 2px;
-      z-index: 40;
-    }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .brand-logo-ring {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      padding: 2px;
-      background: linear-gradient(135deg, #f472b6, #db2777);
-      box-shadow: 0 0 18px rgba(236, 72, 153, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-ring img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      background: #0b070e;
-    }
-
-    .brand-title {
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title .pink-word { color: var(--pink-bright); }
-    .brand-title .sub-word { font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.1em; }
-
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* RELOJES EN TIEMPO REAL */
-    .clocks-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: rgba(8, 5, 11, 0.85);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 12px;
-    }
-
-    .clock-chip {
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .clock-chip span.cc { color: #cbd5e1; font-size: 0.72rem; }
-    .clock-mx .ct { color: #4ade80; }
-    .clock-ar .ct { color: #38bdf8; }
-    .clock-es .ct { color: #facc15; }
-    .clock-us .ct { color: #c084fc; }
-
-    /* SUBBARRA DE NAVEGACIÓN */
-    .subnav-bar {
-      background: rgba(15, 10, 20, 0.82);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 11px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: 0.18s;
-    }
-
-    .nav-btn:hover { color: var(--text); background: rgba(244, 114, 182, 0.07); }
-
-    .nav-btn.active {
-      background: rgba(236, 72, 153, 0.15);
-      color: #fbcfe8;
-      border-color: rgba(244, 114, 182, 0.5);
-      box-shadow: 0 0 16px rgba(236, 72, 153, 0.18);
-    }
-
-    .badge-count {
-      background: var(--pink);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-
-    .user-area {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .role-tag {
-      font-size: 0.7rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      font-weight: 700;
-      background: rgba(236, 72, 153, 0.2);
-      color: #f9a8d4;
-      border: 1px solid rgba(244, 114, 182, 0.45);
-    }
-
-    /* AUTH & PENDING */
-    .auth-page {
-      min-height: calc(100vh - 76px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(244, 114, 182, 0.24);
-      border-radius: 20px;
-      padding: 34px 30px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(236, 72, 153, 0.08);
-    }
-
-    .auth-logo-wrap {
-      width: 66px;
-      height: 66px;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      padding: 3px;
-      background: linear-gradient(135deg, #f472b6, #db2777);
-      box-shadow: 0 0 26px rgba(236, 72, 153, 0.48);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .auth-logo-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      background: #0b070e;
-    }
-
-    .auth-header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .auth-header h1 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .auth-header p { color: var(--muted); font-size: 0.84rem; }
-
-    .auth-toggle-line {
-      text-align: center;
-      margin-top: 16px;
-      font-size: 0.83rem;
-      color: var(--muted);
-    }
-
-    .auth-toggle-line button {
-      background: none;
-      border: none;
-      color: var(--pink-bright);
-      font-weight: 700;
-      cursor: pointer;
-      margin-left: 4px;
-    }
-
-    .auth-toggle-line button:hover { text-decoration: underline; }
-
-    .auth-note {
-      margin-top: 18px;
-      font-size: 0.77rem;
-      color: var(--muted);
-      background: rgba(236, 72, 153, 0.05);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      line-height: 1.45;
-      text-align: center;
-    }
-
-    .pending-info {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin: 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.9rem;
-    }
-
-    .pending-info span { color: var(--muted); }
-    .pending-actions { display: flex; gap: 10px; justify-content: center; }
-
-    /* FORM CONTROLS */
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      font-size: 0.82rem;
-      color: #e2d9eb;
-      font-weight: 600;
-    }
-
-    .section-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: -4px;
-      margin-bottom: 4px;
-    }
-
-    input, select, textarea {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--pink-bright);
-      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
-    }
-
-    .error-msg {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      margin-bottom: 14px;
-    }
-
-    /* BUTTONS */
-    .btn {
-      border: 1px solid transparent;
-      padding: 10px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.84rem;
-      transition: 0.18s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-    .btn-full { width: 100%; padding: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 8px; }
-
-    .btn-primary {
-      background: var(--pink-grad);
-      color: #fff;
-      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
-    }
-    .btn-primary:hover { filter: brightness(1.08); }
-
-    .btn-pink-soft {
-      background: rgba(236, 72, 153, 0.16);
-      color: #fbcfe8;
-      border-color: rgba(244, 114, 182, 0.45);
-    }
-    .btn-pink-soft:hover { background: rgba(236, 72, 153, 0.28); }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover { border-color: var(--border-strong); }
-
-    .btn-success {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
-    }
-    .btn-success:hover { background: rgba(16, 185, 129, 0.28); }
-
-    .btn-warning {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.5);
-    }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
-
-    /* MAIN */
-    .container {
-      max-width: 1640px;
-      margin: 0 auto;
-      padding: 26px 28px 40px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 17px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stat-card::after {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.7), transparent);
-    }
-
-    .stat-label { color: var(--muted); font-size: 0.79rem; font-weight: 600; }
-    .stat-card strong { font-size: 1.75rem; letter-spacing: -0.02em; }
-    .stat-ok strong { color: var(--green); }
-    .stat-warn strong { color: var(--yellow); }
-    .stat-low strong { color: var(--orange); }
-    .stat-promo strong { color: var(--pink-bright); }
-    .stat-baja { border-color: rgba(239, 68, 68, 0.35); cursor: pointer; transition: 0.18s; }
-    .stat-baja:hover { border-color: rgba(239, 68, 68, 0.75); background: rgba(239, 68, 68, 0.08); }
-    .stat-baja strong { color: #f87171; }
-
-    /* BARRA DE BÚSQUEDA Y FILTROS */
-    .search-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .search-row-top {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto auto;
-      gap: 10px;
-    }
-
-    .search-row-filters {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 1180px) {
-      .search-row-top { grid-template-columns: 1fr; }
-      .search-row-filters { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
-    }
-
-    /* CONTENEDOR DE TABLA ESPACIADO Y CLARO */
-    .table-card, .form-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-    }
-
-    .censo-table-shell {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      overflow: visible;
-    }
-
-    .card-header, .form-card-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: rgba(236, 72, 153, 0.04);
-    }
-
-    .access-banner {
-      margin: 14px 22px 0;
-      padding: 11px 14px;
-      border-radius: 11px;
-      font-size: 0.84rem;
-      border: 1px solid rgba(244, 114, 182, 0.32);
-      background: rgba(236, 72, 153, 0.08);
-      color: #fce7f3;
-    }
-
-    .form-card form { padding: 24px; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-    }
-
-    /* SELECTORES EN TARJETAS DE COLORES */
-    .cards-picker {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-    }
-
-    @media (max-width: 720px) {
-      .cards-picker { grid-template-columns: 1fr; }
-    }
-
-    .pick-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--chip-border, var(--border));
-      background: var(--chip-bg, rgba(255, 255, 255, 0.03));
-      color: var(--chip-color, var(--text));
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-      opacity: 0.72;
-      transition: 0.16s;
-    }
-
-    .pick-card:hover { opacity: 0.94; transform: translateY(-1px); }
-    .pick-card.selected {
-      opacity: 1;
-      box-shadow: 0 0 0 1px var(--chip-border), 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-
-    .pick-card input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--pink);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .pick-card .emoji-ico { font-size: 1.05rem; }
-
-    /* TABLA GENERAL TIPO FILAS-TARJETA (SIN APRETAR) */
-    .table-responsive {
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-
-    table.censo-table {
-      width: 100%;
-      min-width: 1260px;
-      border-collapse: separate;
-      border-spacing: 0 12px;
-      font-size: 0.88rem;
-    }
-
-    table.censo-table thead th {
-      background: rgba(24, 15, 31, 0.95);
-      color: #f5d0fe;
-      font-weight: 700;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 14px 18px;
-      text-align: left;
-      white-space: nowrap;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    table.censo-table thead th:first-child {
-      border-left: 1px solid var(--border);
-      border-radius: 14px 0 0 14px;
-    }
-
-    table.censo-table thead th:last-child {
-      border-right: 1px solid var(--border);
-      border-radius: 0 14px 14px 0;
-    }
-
-    table.censo-table tbody tr td {
-      background: var(--row-bg);
-      padding: 18px 18px;
-      vertical-align: top;
-      border-top: 1px solid rgba(244, 114, 182, 0.14);
-      border-bottom: 1px solid rgba(244, 114, 182, 0.14);
-      transition: background 0.16s, border-color 0.16s;
-    }
-
-    table.censo-table tbody tr td:first-child {
-      border-left: 1px solid rgba(244, 114, 182, 0.14);
-      border-radius: 15px 0 0 15px;
-    }
-
-    table.censo-table tbody tr td:last-child {
-      border-right: 1px solid rgba(244, 114, 182, 0.14);
-      border-radius: 0 15px 15px 0;
-    }
-
-    table.censo-table tbody tr:hover td {
-      background: rgba(34, 21, 42, 0.96);
-      border-color: rgba(244, 114, 182, 0.35);
-    }
-
-    /* FILA EN ALERTA DE BAJA (3+ WARNS) */
-    table.censo-table tbody tr.row-baja td {
-      background: rgba(48, 14, 22, 0.92);
-      border-top-color: rgba(239, 68, 68, 0.55);
-      border-bottom-color: rgba(239, 68, 68, 0.55);
-    }
-
-    table.censo-table tbody tr.row-baja td:first-child {
-      border-left: 3px solid #ef4444;
-    }
-
-    table.censo-table tbody tr.row-baja td:last-child {
-      border-right-color: rgba(239, 68, 68, 0.55);
-    }
-
-    /* TABLA ESTÁNDAR (ACCESOS) */
-    table.standard-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.87rem;
-    }
-
-    table.standard-table th, table.standard-table td {
-      padding: 15px 18px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    table.standard-table th {
-      background: rgba(28, 19, 34, 0.9);
-      color: #f5d0fe;
-      font-weight: 700;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-    }
-
-    table.standard-table tbody tr:hover td { background: rgba(236, 72, 153, 0.05); }
-
-    .empty-cell {
-      text-align: center !important;
-      color: var(--muted);
-      padding: 40px !important;
-    }
-
-    /* CELDAS CON JERARQUÍA CLARA */
-    .col-staff { min-width: 215px; }
-    .col-rank { min-width: 230px; }
-    .col-areas { min-width: 250px; }
-    .col-subs { min-width: 230px; }
-    .col-warns { min-width: 130px; text-align: center !important; }
-    .col-status { min-width: 165px; }
-    .col-actions { min-width: 175px; }
-
-    .staff-name-link {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      line-height: 1.25;
-    }
-
-    .staff-name-link:hover { color: var(--pink-bright); text-decoration: underline; }
-
-    .discord-copy {
-      display: inline-block;
-      margin-top: 6px;
-      font-family: 'Consolas', monospace;
-      font-size: 0.76rem;
-      color: #f9a8d4;
-      background: rgba(236, 72, 153, 0.12);
-      border: 1px solid rgba(244, 114, 182, 0.32);
-      padding: 3px 8px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-
-    .discord-copy:hover { background: rgba(236, 72, 153, 0.25); }
-
-    .join-meta {
-      margin-top: 8px;
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    /* BADGES DE RANGO ESTILO DISCORD */
-    .discord-role-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.81rem;
-      font-weight: 700;
-      white-space: nowrap;
-      border: 1.5px solid var(--r-border, #38bdf8);
-      background: var(--r-bg, rgba(56, 189, 248, 0.15));
-      color: var(--r-color, #e0f2fe);
-      box-shadow: 0 0 12px rgba(236, 72, 153, 0.1);
-    }
-
-    .promo-box {
-      margin-top: 10px;
-      max-width: 225px;
-    }
-
-    .promo-text {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .promo-ready-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-top: 6px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 7px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #db2777, #f472b6);
-    }
-
-    .progress-fill.ready {
-      background: linear-gradient(90deg, #10b981, #34d399);
-    }
-
-    /* ÁREAS Y SUBRANGOS CON ETIQUETAS CLARAS */
-    .area-block {
-      margin-bottom: 9px;
-    }
-
-    .area-block:last-child { margin-bottom: 0; }
-
-    .mini-label {
-      display: block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--c-border, var(--border));
-      background: var(--c-bg, var(--surface-2));
-      color: var(--c-color, #e2e8f0);
-      white-space: nowrap;
-    }
-
-    /* BADGE DE WARNS */
-    .warn-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .warn-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-width: 78px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.16s;
-      border: 1.5px solid transparent;
-    }
-
-    .warn-pill:hover { transform: scale(1.04); }
-
-    .warn-0 {
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-    }
-
-    .warn-1 {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fcd34d;
-    }
-
-    .warn-2 {
-      background: rgba(249, 115, 22, 0.2);
-      border-color: rgba(249, 115, 22, 0.65);
-      color: #fdba74;
-    }
-
-    .warn-3 {
-      background: rgba(239, 68, 68, 0.28);
-      border-color: #ef4444;
-      color: #fecaca;
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.45);
-      animation: pulseWarn 1.8s infinite;
-    }
-
-    @keyframes pulseWarn {
-      0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
-      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.8); }
-    }
-
-    .baja-mini-tag {
-      font-size: 0.69rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #fecaca;
-      background: #dc2626;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    .status-select {
-      width: 100%;
-      padding: 7px 11px;
-      font-size: 0.81rem;
-      font-weight: 700;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .actions-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .action-row-icons {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .action-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* MODALES */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 3, 10, 0.84);
-      backdrop-filter: blur(7px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 80;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 760px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface-solid);
-      border: 1px solid rgba(244, 114, 182, 0.42);
-      border-radius: 18px;
-      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.85);
-    }
-
-    .modal-card.alert-baja-card {
-      max-width: 520px;
-      border: 2px solid #ef4444;
-      box-shadow: 0 25px 75px rgba(239, 68, 68, 0.32);
-    }
-
-    .modal-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      background: var(--surface-solid);
-      z-index: 2;
-    }
-
-    .modal-body {
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .dossier-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 10px;
-    }
-
-    .dossier-box {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .dossier-box small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.74rem;
-      margin-bottom: 4px;
-    }
-
-    .baja-alert-banner {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1.5px solid #ef4444;
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      color: #fecaca;
-    }
-
-    .feedback-form-box {
-      background: rgba(236, 72, 153, 0.06);
-      border: 1px solid rgba(244, 114, 182, 0.3);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .feedback-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .feedback-item {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .feedback-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .feedback-comment {
-      font-size: 0.88rem;
-      line-height: 1.5;
-      color: #f1e8f7;
-      white-space: pre-wrap;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: var(--surface-2);
-      border: 1px solid var(--pink-bright);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-      z-index: 140;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="neon-top-line"></div>
 
-  <!-- CABECERA SUPERIOR GLOBAL -->
+  <!-- CABECERA GLOBAL -->
   <header class="brand-header">
     <div class="brand-left">
       <div class="brand-logo-ring">
@@ -1096,7 +25,7 @@
           <span class="pink-word">ORIGEN</span>
           <span class="sub-word">ROLEPLAY</span>
         </div>
-        <div class="brand-sub">Control Administrativo de Censo, Jerarquía, Ascensos, Warns y Feedbacks</div>
+        <div class="brand-sub">Censo Administrativo · Orientaciones · Ascensos · Warns · Reporte de Bajas</div>
       </div>
     </div>
 
@@ -1108,75 +37,60 @@
     </div>
   </header>
 
-  <!-- PANTALLA LOGIN / REGISTRO -->
+  <!-- 1. LOGIN EXCLUSIVO CON DISCORD -->
   <section id="auth-screen" class="auth-page">
     <div class="auth-card">
       <div class="auth-logo-wrap">
         <img src="/logo.png" alt="Logo" onerror="this.style.display='none';" />
       </div>
-      <div class="auth-header">
-        <h1 id="auth-heading">ACCESO STAFF ORIGEN</h1>
-        <p id="auth-subheading">Autenticación de administradores, moderadores y directivos</p>
-      </div>
+      <h1>Acceso Staff Origen</h1>
+      <p class="muted" style="margin-bottom:24px; line-height:1.55;">
+        Inicia sesión con tu cuenta de Discord para detectar tu usuario automáticamente y acceder al Censo de Staff.
+      </p>
 
-      <form id="auth-form">
-        <div id="field-name" class="form-group hidden">
-          <label for="auth-name">Nombre / Alias</label>
-          <input type="text" id="auth-name" placeholder="Ej. Lord Madara" />
-        </div>
+      <p id="auth-error" class="error-msg hidden"></p>
 
-        <div class="form-group">
-          <label for="auth-discord">ID de Discord</label>
-          <input type="text" id="auth-discord" placeholder="Ej. 849201938475629182" required />
-        </div>
-
-        <div class="form-group">
-          <label for="auth-password">Contraseña</label>
-          <input type="password" id="auth-password" placeholder="••••••••" required />
-        </div>
-
-        <p id="auth-error" class="error-msg hidden"></p>
-
-        <button id="auth-submit" type="submit" class="btn btn-primary btn-full">
-          INGRESAR
-        </button>
-      </form>
-
-      <div class="auth-toggle-line">
-        <span id="auth-toggle-text">¿No tienes cuenta?</span>
-        <button id="auth-toggle-btn" type="button">Regístrate</button>
-      </div>
+      <a href="/auth/discord" class="btn btn-discord btn-full">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+        Iniciar Sesión con Discord
+      </a>
 
       <div class="auth-note">
-        La primera cuenta registrada obtiene automáticamente el rol de <strong>Propietario Principal</strong>. Las demás requieren aprobación manual.
+        Solo se lee tu usuario e ID de Discord para identificarte en el panel. No se modifican roles ni permisos de tu servidor.
       </div>
     </div>
   </section>
 
-  <!-- PANTALLA PENDIENTE / BLOQUEADA -->
+  <!-- 2. PANTALLA PENDIENTE / BLOQUEADA -->
   <section id="pending-screen" class="auth-page hidden">
     <div class="auth-card text-center">
-      <div id="pending-icon" style="font-size:2.4rem; margin-bottom:10px;">⏳</div>
-      <h1 id="pending-title" style="font-size:1.25rem; margin-bottom:8px;">ACCESO PENDIENTE DE APROBACIÓN</h1>
-      <p id="pending-desc" class="muted">
-        Tu cuenta fue creada correctamente. Espera a que el Propietario Principal o un Gestor autorizado apruebe tu acceso.
+      <img id="pending-avatar" class="hidden" alt="Avatar" style="width:62px; height:62px; border-radius:50%; margin:0 auto 12px; display:block; border:2px solid var(--border-strong);" />
+      <div id="pending-icon" style="font-size:2rem; margin-bottom:8px;">⏳</div>
+      <h1 id="pending-title" style="font-size:1.25rem; margin-bottom:8px;">ACCESO PENDIENTE</h1>
+      <p id="pending-desc" class="muted" style="line-height:1.5;">
+        Tu cuenta de Discord fue detectada correctamente. Espera a que un Propietario o Gestor autorizado apruebe tu acceso.
       </p>
       <div class="pending-info">
-        <div><span>Nombre:</span> <strong id="pending-name"></strong></div>
-        <div><span>ID de Discord:</span> <strong id="pending-discord"></strong></div>
+        <div><span class="muted">Usuario Discord:</span> <strong id="pending-name"></strong></div>
+        <div><span class="muted">ID de Discord:</span> <strong id="pending-discord"></strong></div>
       </div>
-      <div class="pending-actions">
-        <button id="btn-recheck" class="btn btn-primary" type="button">Verificar Estado</button>
-        <button id="btn-pending-logout" class="btn btn-secondary" type="button">Cerrar Sesión</button>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button id="btn-recheck" class="btn btn-primary" type="button">🔄 Verificar Estado</button>
+        <button id="btn-pending-logout" class="btn" type="button">Cerrar Sesión</button>
       </div>
     </div>
   </section>
 
-  <!-- PANEL PRINCIPAL -->
+  <!-- 3. PANEL PRINCIPAL -->
   <div id="app-screen" class="hidden">
     <nav class="subnav-bar">
       <div class="nav-tabs">
         <button class="nav-btn active" data-view="censo">📋 Censo General</button>
+        <button class="nav-btn" data-view="bajas">
+          📤 Reporte de Bajas <span id="bajas-badge" class="badge-count baja hidden">0</span>
+        </button>
         <button class="nav-btn hidden" id="nav-register" data-view="form">➕ Registrar Staff</button>
         <button class="nav-btn hidden" id="nav-access" data-view="access">
           🔐 Gestión de Accesos <span id="pending-badge" class="badge-count hidden">0</span>
@@ -1185,10 +99,11 @@
 
       <div class="user-area">
         <div class="user-pill">
+          <img id="user-avatar" class="user-avatar hidden" alt="Avatar" />
           <strong id="user-name"></strong>
           <span id="user-role" class="role-tag"></span>
         </div>
-        <button id="btn-logout" class="btn btn-secondary btn-sm">Salir</button>
+        <button id="btn-logout" class="btn btn-sm" type="button">Salir</button>
       </div>
     </nav>
 
@@ -1196,42 +111,20 @@
       <!-- VISTA 1: CENSO GENERAL -->
       <section id="view-censo" class="view">
         <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-label">👥 Total Staff</span>
-            <strong id="stat-total">0</strong>
-          </div>
-          <div class="stat-card stat-ok">
-            <span class="stat-label">🟢 Operativos</span>
-            <strong id="stat-operativo">0</strong>
-          </div>
-          <div class="stat-card stat-promo">
-            <span class="stat-label">🚀 Listos para Ascenso</span>
-            <strong id="stat-ready">0</strong>
-          </div>
-          <div class="stat-card stat-warn">
-            <span class="stat-label">🟡 Ausencia</span>
-            <strong id="stat-ausencia">0</strong>
-          </div>
-          <div class="stat-card stat-low">
-            <span class="stat-label">🟠 Bajo Rendimiento</span>
-            <strong id="stat-bajo">0</strong>
-          </div>
-          <div class="stat-card stat-baja" id="card-stat-baja" title="Clic para filtrar Staff con 3 o más Warns">
-            <span class="stat-label">🚨 En Baja (3+ Warns)</span>
-            <strong id="stat-baja">0</strong>
-          </div>
+          <div class="stat-card"><span class="stat-label">👥 Total Staff</span><strong id="stat-total">0</strong></div>
+          <div class="stat-card stat-ok"><span class="stat-label">🟢 Operativos</span><strong id="stat-operativo">0</strong></div>
+          <div class="stat-card stat-promo"><span class="stat-label">🚀 Listos para Ascenso</span><strong id="stat-ready">0</strong></div>
+          <div class="stat-card stat-warn"><span class="stat-label">🟡 Ausencia</span><strong id="stat-ausencia">0</strong></div>
+          <div class="stat-card stat-low"><span class="stat-label">🟠 Bajo Rendimiento</span><strong id="stat-bajo">0</strong></div>
+          <div class="stat-card stat-baja" id="card-stat-baja" title="Clic para filtrar Staff con 3+ Warns"><span class="stat-label">🚨 En Baja (3+ Warns)</span><strong id="stat-baja">0</strong></div>
         </div>
 
         <div class="search-panel">
           <div class="search-row-top">
-            <input
-              type="text"
-              id="filter-search"
-              placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango..."
-            />
-            <button id="btn-only-ready" class="btn btn-secondary" type="button">🚀 Ascensos</button>
-            <button id="btn-only-baja" class="btn btn-secondary" type="button">🚨 3 Warns (Baja)</button>
-            <button id="btn-sort" class="btn btn-secondary" type="button">⬆️ Menor a Mayor</button>
+            <input type="text" id="filter-search" placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango..." />
+            <button id="btn-only-ready" class="btn" type="button">🚀 Ascensos</button>
+            <button id="btn-only-baja" class="btn" type="button">🚨 3 Warns</button>
+            <button id="btn-sort" class="btn" type="button">⬆️ Menor a Mayor</button>
             <button id="btn-clear-filters" class="btn btn-pink-soft" type="button">✖ Limpiar</button>
           </div>
           <div class="search-row-filters">
@@ -1243,34 +136,78 @@
           </div>
         </div>
 
-        <div class="censo-table-shell">
+        <div class="table-card">
           <div class="table-responsive">
-            <table class="censo-table">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th class="col-staff">Staff / Ingreso</th>
-                  <th class="col-rank">Rango &amp; Ascenso</th>
-                  <th class="col-areas">Encargados &amp; Principales</th>
-                  <th class="col-subs">Subrangos / Permisos</th>
-                  <th class="col-warns">Warns (3 = Baja)</th>
-                  <th class="col-status">Estado</th>
-                  <th class="col-actions">Acciones</th>
+                  <th>Staff / Ingreso</th>
+                  <th>Rango &amp; Ascenso</th>
+                  <th>Orientaciones (Mín. 15)</th>
+                  <th>Encargados &amp; Principales</th>
+                  <th>Subrangos</th>
+                  <th style="text-align:center;">Warns (3 = Baja)</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
                 </tr>
               </thead>
               <tbody id="staff-tbody">
-                <tr><td colspan="7" class="empty-cell">Cargando censo...</td></tr>
+                <tr><td colspan="8" class="empty-cell">Cargando censo...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- VISTA 2: REGISTRAR / EDITAR STAFF -->
+      <!-- VISTA 2: REPORTE DE BAJAS -->
+      <section id="view-bajas" class="view hidden">
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-label">📤 Total Bajas</span><strong id="baja-stat-total">0</strong></div>
+          <div class="stat-card"><span class="stat-label">👋 Bajas Voluntarias</span><strong id="baja-stat-vol" style="color:#60a5fa;">0</strong></div>
+          <div class="stat-card stat-baja"><span class="stat-label">🚨 Expulsiones / Falta Grave</span><strong id="baja-stat-exp">0</strong></div>
+          <div class="stat-card stat-warn"><span class="stat-label">⏳ Por Inactividad</span><strong id="baja-stat-inac">0</strong></div>
+        </div>
+
+        <div class="table-card">
+          <div class="card-header">
+            <div>
+              <h3>📤 Reporte Oficial de Bajas de Staff</h3>
+              <p class="muted">Registro histórico de salidas con rango al retirarse, fecha exacta, motivo detallado y responsable.</p>
+            </div>
+            <div class="action-group">
+              <input type="text" id="baja-search" placeholder="🔍 Buscar nombre, ID o motivo..." style="width:240px;" />
+              <select id="baja-filter-type" style="width:190px;"><option value="">Todos los tipos</option></select>
+              <select id="baja-filter-rank" style="width:195px;"><option value="">Todos los rangos</option></select>
+              <button id="btn-open-manual-baja" class="btn btn-primary btn-sm hidden" type="button">➕ Registrar Baja Manual</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ex-Staff / ID Discord</th>
+                  <th>Rango al Salir</th>
+                  <th>Tipo &amp; Fecha de Baja</th>
+                  <th>Motivo Detallado</th>
+                  <th>Procesado Por</th>
+                  <th id="th-baja-actions" class="hidden">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="bajas-tbody">
+                <tr><td colspan="6" class="empty-cell">Cargando reporte de bajas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: REGISTRAR / EDITAR STAFF -->
       <section id="view-form" class="view hidden">
         <div class="form-card">
           <div class="form-card-header">
             <h3 id="staff-form-title">➕ Registrar Nuevo Miembro del Staff</h3>
-            <button id="btn-cancel-edit" class="btn btn-secondary btn-sm hidden" type="button">Cancelar edición</button>
+            <button id="btn-cancel-edit" class="btn btn-sm hidden" type="button">Cancelar edición</button>
           </div>
 
           <form id="staff-form">
@@ -1298,13 +235,18 @@
               </div>
 
               <div class="form-group">
-                <label for="staff-joined">📅 Fecha de Ingreso al Staff</label>
+                <label for="staff-joined">📅 Fecha de Ingreso</label>
                 <input type="date" id="staff-joined" required />
               </div>
 
               <div class="form-group">
-                <label for="staff-rank-date">⬆️ Fecha en que Obtuvo su Rango Actual</label>
+                <label for="staff-rank-date">⬆️ Fecha Rango Actual</label>
                 <input type="date" id="staff-rank-date" required />
+              </div>
+
+              <div class="form-group" id="field-staff-orientations">
+                <label for="staff-orientations">🧭 Orientaciones (Mín. 15 para ascender)</label>
+                <input type="number" id="staff-orientations" min="0" step="1" value="0" />
               </div>
             </div>
 
@@ -1321,7 +263,7 @@
             </div>
 
             <div class="form-group">
-              <label>⚙️ Permisos o funciones adicionales (Subrangos)</label>
+              <label>⚙️ Permisos / Subrangos</label>
               <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
               <div id="picker-subrangos" class="cards-picker"></div>
             </div>
@@ -1331,33 +273,31 @@
               <textarea id="staff-notes" rows="3" placeholder="Horarios, disponibilidad o notas rápidas del staff..."></textarea>
             </div>
 
-            <div style="display:flex; gap:10px;">
-              <button type="submit" id="btn-save-staff" class="btn btn-primary">💾 Guardar en el Censo</button>
-            </div>
+            <button type="submit" id="btn-save-staff" class="btn btn-primary">💾 Guardar en el Censo</button>
           </form>
         </div>
       </section>
 
-      <!-- VISTA 3: GESTIÓN DE ACCESOS (SOLO PROPIETARIO Y GESTORES AUTORIZADOS) -->
+      <!-- VISTA 4: GESTIÓN DE ACCESOS -->
       <section id="view-access" class="view hidden">
         <div class="table-card">
           <div class="card-header">
             <div>
-              <h3>🔐 Control de Cuentas y Permisos</h3>
-              <p class="muted">Aprueba solicitudes nuevas y administra quién tiene acceso al panel.</p>
+              <h3>🔐 Control de Accesos con Discord</h3>
+              <p class="muted">Aprueba a los usuarios que inicien sesión con Discord para permitirles ver o editar el censo.</p>
             </div>
           </div>
 
           <div id="access-mode-banner" class="access-banner"></div>
 
           <div class="table-responsive" style="margin-top:14px;">
-            <table class="standard-table">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Nombre</th>
+                  <th>Usuario Discord</th>
                   <th>ID de Discord</th>
                   <th>Permiso Actual</th>
-                  <th>¿Ve Gestión de Accesos?</th>
+                  <th>Gestión de Accesos</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -1369,21 +309,21 @@
     </main>
   </div>
 
-  <!-- MODAL DE EXPEDIENTE, WARNS Y FEEDBACKS -->
+  <!-- MODAL EXPEDIENTE, ORIENTACIONES, WARNS Y FEEDBACKS -->
   <div id="dossier-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 id="modal-staff-name" style="font-size:1.25rem; margin-bottom:8px;"></h3>
-          <div id="modal-staff-badges" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"></div>
+          <h3 id="modal-staff-name" style="font-size:1.22rem; margin-bottom:8px;"></h3>
+          <div id="modal-staff-badges" class="action-group"></div>
         </div>
-        <button id="btn-close-modal" class="btn btn-secondary btn-sm" type="button">✖ Cerrar</button>
+        <button id="btn-close-modal" class="btn btn-sm" type="button">✖ Cerrar</button>
       </div>
 
       <div class="modal-body">
         <div id="modal-baja-banner" class="baja-alert-banner hidden">
           <div>
-            <strong style="font-size:0.95rem;">🚨 3er AVISO ALCANZADO — CORRESPONDE BAJA</strong>
+            <strong style="font-size:0.93rem;">🚨 3er AVISO ALCANZADO — CORRESPONDE BAJA</strong>
             <div id="modal-baja-sub" style="font-size:0.83rem; margin-top:3px;"></div>
           </div>
           <div id="modal-baja-actions" class="action-group"></div>
@@ -1391,7 +331,7 @@
 
         <div class="dossier-grid" id="modal-dossier-info"></div>
 
-        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(236,72,153,0.1); border:1px solid rgba(244,114,182,0.4); padding:12px 14px; border-radius:12px;">
+        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(236,72,153,0.08); border:1px solid var(--border-strong); padding:12px 14px; border-radius:11px;">
           <div id="modal-promote-text" style="font-size:0.86rem;"></div>
           <button id="btn-modal-promote" class="btn btn-primary btn-sm" type="button">🚀 Ascender Ahora</button>
         </div>
@@ -1402,7 +342,7 @@
         </div>
 
         <div id="feedback-form-wrapper" class="feedback-form-box hidden">
-          <h4 style="font-size:0.94rem; margin-bottom:10px;">💬 Agregar Nuevo Feedback o Warn</h4>
+          <h4 style="font-size:0.92rem; margin-bottom:10px;">💬 Agregar Nuevo Feedback o Warn</h4>
           <form id="feedback-form">
             <div class="form-grid" style="margin-bottom:10px;">
               <div class="form-group" style="margin-bottom:0;">
@@ -1412,36 +352,95 @@
             </div>
             <div class="form-group" style="margin-bottom:10px;">
               <label for="feedback-comment">Detalle / Motivo</label>
-              <textarea id="feedback-comment" rows="3" placeholder="Ej. Motivo del Warn o evaluación semanal del staff..." required></textarea>
+              <textarea id="feedback-comment" rows="3" placeholder="Escribe el detalle o motivo del Warn..." required></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">➕ Registrar en Expediente</button>
           </form>
         </div>
 
         <div>
-          <h4 style="font-size:0.95rem; margin-bottom:10px;">📜 Historial de Feedbacks y Warns (<span id="modal-fb-count">0</span>)</h4>
+          <h4 style="font-size:0.94rem; margin-bottom:10px;">📜 Historial de Feedbacks y Warns (<span id="modal-fb-count">0</span>)</h4>
           <div id="feedback-list" class="feedback-list"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DE ALERTA DE 3er WARN (BAJA) -->
+  <!-- MODAL DAR DE BAJA A UN STAFF ACTIVO -->
+  <div id="baja-modal" class="modal-backdrop hidden" style="z-index:100;">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <h3 id="baja-modal-title">📤 Registrar Baja de Staff</h3>
+        <button id="btn-close-baja-modal" class="btn btn-sm" type="button">✖</button>
+      </div>
+      <div class="modal-body">
+        <div id="baja-staff-summary" class="dossier-box" style="font-size:0.88rem; line-height:1.5;"></div>
+        <form id="baja-form">
+          <input type="hidden" id="baja-staff-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="baja-type">Tipo de Baja *</label>
+              <select id="baja-type" required></select>
+            </div>
+            <div class="form-group">
+              <label for="baja-date">📅 Fecha de Baja *</label>
+              <input type="date" id="baja-date" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="baja-reason">Motivo Detallado de la Baja *</label>
+            <textarea id="baja-reason" rows="4" placeholder="Explica claramente por qué se retira o se da de baja del equipo de Staff..." required></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button id="btn-cancel-baja" class="btn" type="button">Cancelar</button>
+            <button type="submit" class="btn btn-danger">📤 Confirmar Baja y Archivar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REGISTRAR BAJA MANUAL (EX-STAFF) -->
+  <div id="manual-baja-modal" class="modal-backdrop hidden" style="z-index:100;">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <h3>➕ Registrar Baja Manual</h3>
+        <button id="btn-close-manual-baja" class="btn btn-sm" type="button">✖</button>
+      </div>
+      <div class="modal-body">
+        <form id="manual-baja-form">
+          <div class="form-grid">
+            <div class="form-group"><label for="mb-name">Nombre del Ex-Staff *</label><input type="text" id="mb-name" required /></div>
+            <div class="form-group"><label for="mb-discord">ID de Discord *</label><input type="text" id="mb-discord" required /></div>
+            <div class="form-group"><label for="mb-rank">Rango en el que se fue *</label><select id="mb-rank" required></select></div>
+            <div class="form-group"><label for="mb-type">Tipo de Baja *</label><select id="mb-type" required></select></div>
+            <div class="form-group"><label for="mb-joined">Fecha de Ingreso (opcional)</label><input type="date" id="mb-joined" /></div>
+            <div class="form-group"><label for="mb-date">📅 Fecha de Baja *</label><input type="date" id="mb-date" required /></div>
+          </div>
+          <div class="form-group">
+            <label for="mb-reason">Motivo Detallado *</label>
+            <textarea id="mb-reason" rows="4" placeholder="Explica el motivo completo de la salida..." required></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button id="btn-cancel-manual-baja" class="btn" type="button">Cancelar</button>
+            <button type="submit" class="btn btn-primary">💾 Guardar en Reporte de Bajas</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALERTA 3er WARN -->
   <div id="baja-alert-modal" class="modal-backdrop hidden" style="z-index:110;">
     <div class="modal-card alert-baja-card">
-      <div class="modal-header" style="background:rgba(239,68,68,0.14); border-bottom-color:rgba(239,68,68,0.4);">
-        <div>
-          <h3 style="color:#fecaca; font-size:1.15rem;">🚨 AVISO DE 3er WARN — BAJA DE STAFF</h3>
-        </div>
-        <button id="btn-close-baja-alert" class="btn btn-secondary btn-sm" type="button">✖</button>
+      <div class="modal-header" style="background:rgba(239,68,68,0.12); border-bottom-color:rgba(239,68,68,0.4);">
+        <h3 style="color:#fecaca; font-size:1.08rem;">🚨 3er WARN ALCANZADO — CORRESPONDE BAJA</h3>
+        <button id="btn-close-baja-alert" class="btn btn-sm" type="button">✖</button>
       </div>
       <div class="modal-body text-center">
-        <div style="font-size:2.8rem;">⚠️🚨</div>
-        <p id="baja-alert-message" style="font-size:0.98rem; line-height:1.55; color:#f8fafc;"></p>
-        <p class="muted" style="font-size:0.84rem;">
-          Al acumular <strong>3 Warns</strong> corresponde aplicar baja del equipo administrativo. Puedes marcarlo como Inactivo o darlo de baja definitiva del censo.
-        </p>
-        <div id="baja-alert-buttons" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px;"></div>
+        <p id="baja-alert-message" style="font-size:0.96rem; line-height:1.5;"></p>
+        <p class="muted">Al acumular <strong>3 Warns</strong> puedes marcarlo como Inactivo o registrar su baja definitiva en el Reporte de Bajas.</p>
+        <div id="baja-alert-buttons" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:4px;"></div>
       </div>
     </div>
   </div>
@@ -1449,1119 +448,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-
-    let authMode = 'login';
-    let token = localStorage.getItem('staff_token') || null;
-    let currentUser = null;
-    let config = null;
-    let staffList = [];
-    let usersList = [];
-    let sortAsc = true;
-    let onlyReadyFilter = false;
-    let onlyBajaFilter = false;
-    let activeModalStaffId = null;
-
-    const authScreen = document.getElementById('auth-screen');
-    const pendingScreen = document.getElementById('pending-screen');
-    const appScreen = document.getElementById('app-screen');
-    const toastEl = document.getElementById('toast');
-
-    // RELOJES MUNDIALES EN VIVO
-    function updateWorldClocks() {
-      const now = new Date();
-      document.querySelectorAll('[data-tz]').forEach((el) => {
-        try {
-          el.textContent = new Intl.DateTimeFormat('es-MX', {
-            timeZone: el.dataset.tz,
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false
-          }).format(now);
-        } catch {
-          el.textContent = '--:--:--';
-        }
-      });
-    }
-    updateWorldClocks();
-    setInterval(updateWorldClocks, 1000);
-
-    function normalizeSearch(str) {
-      return String(str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function todayLocalISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function daysBetween(dateStr) {
-      if (!dateStr) return 0;
-      const parts = dateStr.split('-').map(Number);
-      if (parts.length !== 3) return 0;
-      const start = new Date(parts[0], parts[1] - 1, parts[2]);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diff = Math.floor((today - start) / 86400000);
-      return diff < 0 ? 0 : diff;
-    }
-
-    function formatDateShort(dateStr) {
-      if (!dateStr) return '—';
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function formatDuration(days) {
-      if (days < 7) return `${days}d`;
-      const weeks = Math.floor(days / 7);
-      const rem = days % 7;
-      return rem > 0 ? `${weeks} sem ${rem}d` : `${weeks} sem`;
-    }
-
-    function getPromoInfo(member) {
-      const rankMeta = config.ranksMeta.find((r) => r.name === member.rank) || config.ranksMeta[0];
-      const daysInRank = daysBetween(member.rank_obtained_at);
-      const daysJoined = daysBetween(member.joined_at);
-
-      if (!rankMeta.weeksToPromote) {
-        return { rankMeta, daysInRank, daysJoined, requiredDays: 0, pct: 100, isReady: false, isMax: true };
-      }
-
-      const requiredDays = rankMeta.weeksToPromote * 7;
-      const pct = Math.min(100, Math.round((daysInRank / requiredDays) * 100));
-      return {
-        rankMeta,
-        daysInRank,
-        daysJoined,
-        requiredDays,
-        remainingDays: Math.max(0, requiredDays - daysInRank),
-        pct,
-        isReady: daysInRank >= requiredDays,
-        isMax: false
-      };
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3500);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    async function api(url, options = {}) {
-      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-      if (token) headers.Authorization = `Bearer ${token}`;
-
-      const res = await fetch(url, { ...options, headers });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Error en la petición');
-      return data;
-    }
-
-    async function init() {
-      config = await api('/api/config');
-      populateControls();
-
-      if (token) {
-        try {
-          const { user } = await api('/api/auth/me');
-          currentUser = user;
-          renderSessionState();
-        } catch {
-          logout();
-        }
-      } else {
-        showAuthScreen();
-      }
-    }
-
-    function buildCardPicker(containerId, metaList) {
-      const box = document.getElementById(containerId);
-      box.innerHTML = '';
-      metaList.forEach((item) => {
-        const label = document.createElement('label');
-        label.className = 'pick-card';
-        label.style.setProperty('--chip-color', item.color);
-        label.style.setProperty('--chip-border', item.border);
-        label.style.setProperty('--chip-bg', item.bg);
-        label.innerHTML = `
-          <input type="checkbox" value="${escapeHtml(item.name)}" />
-          <span class="emoji-ico">${item.emoji}</span>
-          <span>${escapeHtml(item.name)}</span>
-        `;
-        const cb = label.querySelector('input');
-        cb.addEventListener('change', () => label.classList.toggle('selected', cb.checked));
-        box.appendChild(label);
-      });
-    }
-
-    function setPickerValues(containerId, selectedArray) {
-      document.querySelectorAll(`#${containerId} .pick-card`).forEach((label) => {
-        const cb = label.querySelector('input');
-        const active = selectedArray.includes(cb.value);
-        cb.checked = active;
-        label.classList.toggle('selected', active);
-      });
-    }
-
-    function getPickerValues(containerId) {
-      return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((cb) => cb.value);
-    }
-
-    function populateControls() {
-      const fillSelect = (id, metaList, defaultText = null) => {
-        const el = document.getElementById(id);
-        el.innerHTML = defaultText ? `<option value="">${defaultText}</option>` : '';
-        metaList.forEach((item) => {
-          const opt = document.createElement('option');
-          opt.value = item.name;
-          opt.textContent = `${item.emoji} · ${item.name}`;
-          el.appendChild(opt);
-        });
-      };
-
-      fillSelect('staff-rank', config.ranksMeta);
-      fillSelect('staff-status', config.statusMeta);
-      fillSelect('feedback-type', config.feedbackTypes);
-
-      fillSelect('filter-rank', config.ranksMeta, 'Todos los rangos');
-      fillSelect('filter-encargado', config.encargadoMeta, 'Todos (Encargado de)');
-      fillSelect('filter-principal', config.principalMeta, 'Todos (Principal de)');
-      fillSelect('filter-subrango', config.subrangosMeta, 'Todos los subrangos');
-      fillSelect('filter-status', config.statusMeta, 'Todos los estados');
-
-      buildCardPicker('picker-encargado', config.encargadoMeta);
-      buildCardPicker('picker-principal', config.principalMeta);
-      buildCardPicker('picker-subrangos', config.subrangosMeta);
-    }
-
-    // AUTENTICACIÓN
-    document.getElementById('auth-toggle-btn').addEventListener('click', () => {
-      setAuthMode(authMode === 'login' ? 'register' : 'login');
-    });
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isRegister = mode === 'register';
-      document.getElementById('field-name').classList.toggle('hidden', !isRegister);
-      document.getElementById('auth-name').required = isRegister;
-      document.getElementById('auth-heading').textContent = isRegister ? 'CREAR CUENTA STAFF' : 'ACCESO STAFF ORIGEN';
-      document.getElementById('auth-subheading').textContent = isRegister
-        ? 'Solicita acceso al panel con tu ID de Discord'
-        : 'Autenticación de administradores, moderadores y directivos';
-      document.getElementById('auth-submit').textContent = isRegister ? 'CREAR CUENTA' : 'INGRESAR';
-      document.getElementById('auth-toggle-text').textContent = isRegister ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?';
-      document.getElementById('auth-toggle-btn').textContent = isRegister ? 'Inicia sesión' : 'Regístrate';
-      document.getElementById('auth-error').classList.add('hidden');
-    }
-
-    document.getElementById('auth-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errorEl = document.getElementById('auth-error');
-      errorEl.classList.add('hidden');
-
-      const payload = {
-        discord_id: document.getElementById('auth-discord').value.trim(),
-        password: document.getElementById('auth-password').value
-      };
-      if (authMode === 'register') {
-        payload.name = document.getElementById('auth-name').value.trim();
-      }
-
-      try {
-        const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
-        const data = await api(endpoint, { method: 'POST', body: JSON.stringify(payload) });
-        token = data.token;
-        localStorage.setItem('staff_token', token);
-        currentUser = data.user;
-        document.getElementById('auth-form').reset();
-        renderSessionState();
-      } catch (err) {
-        errorEl.textContent = err.message;
-        errorEl.classList.remove('hidden');
-      }
-    });
-
-    function showAuthScreen() {
-      authScreen.classList.remove('hidden');
-      pendingScreen.classList.add('hidden');
-      appScreen.classList.add('hidden');
-    }
-
-    function canCurrentUserManageAccess() {
-      return Boolean(currentUser && (currentUser.role === 'owner' || currentUser.can_manage_access));
-    }
-
-    function renderSessionState() {
-      authScreen.classList.add('hidden');
-
-      if (!['owner', 'admin', 'lector'].includes(currentUser.role)) {
-        appScreen.classList.add('hidden');
-        pendingScreen.classList.remove('hidden');
-        document.getElementById('pending-name').textContent = currentUser.name;
-        document.getElementById('pending-discord').textContent = currentUser.discord_id;
-
-        if (currentUser.role === 'rechazado') {
-          document.getElementById('pending-icon').textContent = '🚫';
-          document.getElementById('pending-title').textContent = 'ACCESO DENEGADO';
-          document.getElementById('pending-desc').textContent =
-            'El acceso de esta cuenta ha sido bloqueado o rechazado.';
-        } else {
-          document.getElementById('pending-icon').textContent = '⏳';
-          document.getElementById('pending-title').textContent = 'ACCESO PENDIENTE DE APROBACIÓN';
-          document.getElementById('pending-desc').textContent =
-            'Tu cuenta fue registrada correctamente. Espera a que el Propietario Principal o un Gestor autorizado te apruebe.';
-        }
-        return;
-      }
-
-      pendingScreen.classList.add('hidden');
-      appScreen.classList.remove('hidden');
-
-      document.getElementById('user-name').textContent = currentUser.name;
-      let roleText = '👁️ Lector';
-      if (currentUser.role === 'owner') {
-        roleText = '👑 Propietario';
-      } else if (currentUser.role === 'admin') {
-        roleText = currentUser.can_manage_access ? '🔑 Admin · Gestor' : '🛡️ Admin';
-      } else if (currentUser.can_manage_access) {
-        roleText = '🔑 Lector · Gestor';
-      }
-      document.getElementById('user-role').textContent = roleText;
-
-      const canEdit = ['owner', 'admin'].includes(currentUser.role);
-      const canManageAccess = canCurrentUserManageAccess();
-
-      document.getElementById('nav-register').classList.toggle('hidden', !canEdit);
-      document.getElementById('nav-access').classList.toggle('hidden', !canManageAccess);
-
-      if (!canManageAccess && !document.getElementById('view-access').classList.contains('hidden')) {
-        switchView('censo');
-      }
-      if (!canEdit && !document.getElementById('view-form').classList.contains('hidden')) {
-        switchView('censo');
-      }
-
-      loadStaff();
-      if (canManageAccess) {
-        loadUsers();
-      } else {
-        usersList = [];
-        document.getElementById('users-tbody').innerHTML = '';
-        document.getElementById('pending-badge').classList.add('hidden');
-      }
-    }
-
-    function logout() {
-      token = null;
-      currentUser = null;
-      usersList = [];
-      localStorage.removeItem('staff_token');
-      closeModal();
-      closeBajaAlertModal();
-      showAuthScreen();
-    }
-
-    document.getElementById('btn-logout').addEventListener('click', logout);
-    document.getElementById('btn-pending-logout').addEventListener('click', logout);
-    document.getElementById('btn-recheck').addEventListener('click', async () => {
-      try {
-        const { user } = await api('/api/auth/me');
-        currentUser = user;
-        renderSessionState();
-        showToast('Estado verificado.');
-      } catch {
-        logout();
-      }
-    });
-
-    // NAVEGACIÓN
-    function switchView(viewName) {
-      if (viewName === 'access' && !canCurrentUserManageAccess()) {
-        viewName = 'censo';
-      }
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.view === viewName);
-      });
-      document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
-      document.getElementById(`view-${viewName}`).classList.remove('hidden');
-    }
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.view === 'form' && !document.getElementById('staff-id').value) {
-          resetStaffForm();
-        }
-        switchView(btn.dataset.view);
-      });
-    });
-
-    // CENSO DE STAFF
-    async function loadStaff() {
-      try {
-        staffList = await api('/api/staff');
-        renderStats();
-        renderStaffTable();
-        if (activeModalStaffId) refreshActiveModal();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    function renderStats() {
-      const maxW = config.maxWarns || 3;
-      document.getElementById('stat-total').textContent = staffList.length;
-      document.getElementById('stat-operativo').textContent = staffList.filter((s) => s.status === 'Operativo').length;
-      document.getElementById('stat-ready').textContent = staffList.filter((s) => getPromoInfo(s).isReady).length;
-      document.getElementById('stat-ausencia').textContent = staffList.filter((s) => s.status === 'Ausencia').length;
-      document.getElementById('stat-bajo').textContent = staffList.filter((s) => s.status === 'Bajo Rendimiento').length;
-      document.getElementById('stat-baja').textContent = staffList.filter((s) => (s.warn_count || 0) >= maxW).length;
-    }
-
-    function renderColoredChip(name, metaList) {
-      const meta = metaList.find((m) => m.name === name);
-      if (!meta) return `<span class="tag-chip">${escapeHtml(name)}</span>`;
-      return `<span class="tag-chip" style="--c-color:${meta.color}; --c-border:${meta.border}; --c-bg:${meta.bg};">${meta.emoji} ${escapeHtml(meta.name)}</span>`;
-    }
-
-    function renderRankBadge(rankName) {
-      const meta = config.ranksMeta.find((r) => r.name === rankName) || config.ranksMeta[0];
-      return `<span class="discord-role-badge" style="--r-color:${meta.color}; --r-border:${meta.border}; --r-bg:${meta.bg};">${meta.emoji} · ${escapeHtml(meta.name)}</span>`;
-    }
-
-    function getFilteredStaff() {
-      const q = normalizeSearch(document.getElementById('filter-search').value.trim());
-      const fRank = document.getElementById('filter-rank').value;
-      const fEnc = document.getElementById('filter-encargado').value;
-      const fPrin = document.getElementById('filter-principal').value;
-      const fSub = document.getElementById('filter-subrango').value;
-      const fStatus = document.getElementById('filter-status').value;
-      const maxW = config.maxWarns || 3;
-
-      const filtered = staffList.filter((s) => {
-        if (q) {
-          const searchableText = normalizeSearch([
-            s.name,
-            s.discord_id,
-            s.rank,
-            ...(s.encargado_de || []),
-            ...(s.principal_de || []),
-            ...(s.subrangos || [])
-          ].join(' '));
-          if (!searchableText.includes(q)) return false;
-        }
-        if (fRank && s.rank !== fRank) return false;
-        if (fEnc && !s.encargado_de.includes(fEnc)) return false;
-        if (fPrin && !s.principal_de.includes(fPrin)) return false;
-        if (fSub && !s.subrangos.includes(fSub)) return false;
-        if (fStatus && s.status !== fStatus) return false;
-        if (onlyReadyFilter && !getPromoInfo(s).isReady) return false;
-        if (onlyBajaFilter && (s.warn_count || 0) < maxW) return false;
-        return true;
-      });
-
-      return filtered.sort((a, b) => {
-        const diff = a.rank_level - b.rank_level;
-        if (diff !== 0) return sortAsc ? diff : -diff;
-        return a.name.localeCompare(b.name);
-      });
-    }
-
-    function renderStaffTable() {
-      const tbody = document.getElementById('staff-tbody');
-      const rows = getFilteredStaff();
-      const canEdit = ['owner', 'admin'].includes(currentUser.role);
-      const maxW = config.maxWarns || 3;
-
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No hay miembros que coincidan con los filtros o búsqueda.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = rows
-        .map((s) => {
-          const promo = getPromoInfo(s);
-          const statusMeta = config.statusMeta.find((st) => st.name === s.status) || config.statusMeta[0];
-          const warns = Number(s.warn_count || 0);
-          const isBaja = warns >= maxW;
-          const warnClass = warns >= maxW ? 'warn-3' : warns === 2 ? 'warn-2' : warns === 1 ? 'warn-1' : 'warn-0';
-          const warnIcon = warns >= maxW ? '🚨' : warns > 0 ? '⚠️' : '✅';
-
-          let promoHtml = '';
-          if (promo.isMax) {
-            promoHtml = `<div class="promo-box"><div class="promo-text"><span>En rango: ${formatDuration(promo.daysInRank)}</span><span>👑 Máximo</span></div></div>`;
-          } else {
-            promoHtml = `
-              <div class="promo-box">
-                <div class="promo-text">
-                  <span>Desde ${formatDateShort(s.rank_obtained_at)}</span>
-                  <strong>${promo.daysInRank} / ${promo.requiredDays}d</strong>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill ${promo.isReady ? 'ready' : ''}" style="width:${promo.pct}%"></div>
-                </div>
-                ${
-                  promo.isReady
-                    ? `<span class="promo-ready-pill">🚀 Listo para ${escapeHtml(promo.rankMeta.nextRank)}</span>`
-                    : `<div style="font-size:0.73rem; color:var(--muted); margin-top:4px;">Faltan ${promo.remainingDays}d (${promo.rankMeta.weeksToPromote} sem)</div>`
-                }
-              </div>
-            `;
-          }
-
-          const areasParts = [];
-          if (s.principal_de.length > 0) {
-            areasParts.push(`
-              <div class="area-block">
-                <span class="mini-label">👑 Principal</span>
-                <div class="chip-list">${s.principal_de.map((p) => renderColoredChip(p, config.principalMeta)).join('')}</div>
-              </div>
-            `);
-          }
-          if (s.encargado_de.length > 0) {
-            areasParts.push(`
-              <div class="area-block">
-                <span class="mini-label">📌 Encargado</span>
-                <div class="chip-list">${s.encargado_de.map((e) => renderColoredChip(e, config.encargadoMeta)).join('')}</div>
-              </div>
-            `);
-          }
-          const areasHtml = areasParts.length
-            ? areasParts.join('')
-            : '<span class="muted">Sin área asignada</span>';
-
-          const subHtml = s.subrangos.length
-            ? `<div class="chip-list">${s.subrangos.map((sr) => renderColoredChip(sr, config.subrangosMeta)).join('')}</div>`
-            : '<span class="muted">Ninguno</span>';
-
-          const warnHtml = `
-            <div class="warn-stack">
-              <span class="warn-pill ${warnClass}" title="Ver o registrar Warns" onclick="openDossier(${s.id}, 'Warn')">
-                ${warnIcon} ${warns} / ${maxW}
-              </span>
-              ${isBaja ? '<span class="baja-mini-tag">3er Aviso · Baja</span>' : ''}
-            </div>
-          `;
-
-          const statusHtml = canEdit
-            ? `<select class="status-select" style="color:${statusMeta.color}; border-color:${statusMeta.border}; background:${statusMeta.bg};" onchange="changeStaffStatus(${s.id}, this.value)">
-                 ${config.statusMeta
-                   .map((st) => `<option value="${st.name}" style="background:#120c16; color:#fff;" ${st.name === s.status ? 'selected' : ''}>${st.emoji} ${st.name}</option>`)
-                   .join('')}
-               </select>`
-            : `<span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>`;
-
-          const promoteBtn =
-            canEdit && !promo.isMax && promo.isReady
-              ? `<button class="btn btn-success btn-sm" title="Ascender al siguiente rango" onclick="promoteStaff(${s.id})">⬆️</button>`
-              : '';
-
-          const quickWarnBtn = canEdit
-            ? `<button class="btn btn-warning btn-sm" title="Poner Warn" onclick="openDossier(${s.id}, 'Warn')">⚠️</button>`
-            : '';
-
-          const editIcons = canEdit
-            ? `<div class="action-row-icons">
-                 ${quickWarnBtn}
-                 ${promoteBtn}
-                 <button class="btn btn-secondary btn-sm" title="Editar" onclick="editStaff(${s.id})">✏️</button>
-                 <button class="btn btn-danger btn-sm" title="Eliminar / Baja" onclick="deleteStaff(${s.id})">🗑️</button>
-               </div>`
-            : '';
-
-          return `
-            <tr class="${isBaja ? 'row-baja' : ''}">
-              <td class="col-staff">
-                <div class="staff-name-link" onclick="openDossier(${s.id})">${escapeHtml(s.name)}</div>
-                <span class="discord-copy" title="Clic para copiar ID" onclick="copyText('${escapeHtml(s.discord_id)}')">
-                  ${escapeHtml(s.discord_id)}
-                </span>
-                <div class="join-meta">📅 Ingreso: ${formatDateShort(s.joined_at)}<br/>⏱️ Antigüedad: ${formatDuration(promo.daysJoined)}</div>
-              </td>
-              <td class="col-rank">
-                ${renderRankBadge(s.rank)}
-                ${promoHtml}
-              </td>
-              <td class="col-areas">${areasHtml}</td>
-              <td class="col-subs">${subHtml}</td>
-              <td class="col-warns">${warnHtml}</td>
-              <td class="col-status">${statusHtml}</td>
-              <td class="col-actions">
-                <div class="actions-stack">
-                  <button class="btn btn-pink-soft btn-sm" onclick="openDossier(${s.id})">💬 Expediente (${s.feedback_count})</button>
-                  ${editIcons}
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    window.copyText = (text) => {
-      navigator.clipboard.writeText(text);
-      showToast(`ID copiado: ${text}`);
-    };
-
-    window.changeStaffStatus = async (id, status) => {
-      try {
-        await api(`/api/staff/${id}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status })
-        });
-        showToast(`Estado actualizado a: ${status}`);
-      } catch (err) {
-        showToast(err.message);
-        loadStaff();
-      }
-    };
-
-    window.promoteStaff = async (id) => {
-      const member = staffList.find((s) => s.id === id);
-      if (!member) return;
-      const promo = getPromoInfo(member);
-      if (promo.isMax) return;
-      if (!confirm(`¿Ascender a ${member.name} al rango ${promo.rankMeta.nextRank}? Se reiniciará su fecha de rango a hoy.`)) {
-        return;
-      }
-      try {
-        const res = await api(`/api/staff/${id}/promote`, { method: 'POST' });
-        showToast(`🚀 ${res.message}`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    window.editStaff = (id) => {
-      const member = staffList.find((s) => s.id === id);
-      if (!member) return;
-
-      document.getElementById('staff-id').value = member.id;
-      document.getElementById('staff-name').value = member.name;
-      document.getElementById('staff-discord').value = member.discord_id;
-      document.getElementById('staff-rank').value = member.rank;
-      document.getElementById('staff-status').value = member.status;
-      document.getElementById('staff-joined').value = member.joined_at || todayLocalISO();
-      document.getElementById('staff-rank-date').value = member.rank_obtained_at || todayLocalISO();
-      document.getElementById('staff-notes').value = member.notes || '';
-
-      setPickerValues('picker-encargado', member.encargado_de || []);
-      setPickerValues('picker-principal', member.principal_de || []);
-      setPickerValues('picker-subrangos', member.subrangos || []);
-
-      document.getElementById('staff-form-title').textContent = `✏️ Editando a ${member.name}`;
-      document.getElementById('btn-save-staff').textContent = '💾 Actualizar Cambios';
-      document.getElementById('btn-cancel-edit').classList.remove('hidden');
-      switchView('form');
-    };
-
-    window.deleteStaff = async (id) => {
-      const member = staffList.find((s) => s.id === id);
-      if (!member) return;
-      if (!confirm(`¿Seguro que deseas dar de baja y eliminar a ${member.name} junto con todos sus feedbacks y warns?`)) return;
-      try {
-        await api(`/api/staff/${id}`, { method: 'DELETE' });
-        closeBajaAlertModal();
-        showToast(`${member.name} dado de baja del censo.`);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    function resetStaffForm() {
-      document.getElementById('staff-form').reset();
-      document.getElementById('staff-id').value = '';
-      const today = todayLocalISO();
-      document.getElementById('staff-joined').value = today;
-      document.getElementById('staff-rank-date').value = today;
-      setPickerValues('picker-encargado', []);
-      setPickerValues('picker-principal', []);
-      setPickerValues('picker-subrangos', []);
-      document.getElementById('staff-form-title').textContent = '➕ Registrar Nuevo Miembro del Staff';
-      document.getElementById('btn-save-staff').textContent = '💾 Guardar en el Censo';
-      document.getElementById('btn-cancel-edit').classList.add('hidden');
-    }
-
-    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
-      resetStaffForm();
-      switchView('censo');
-    });
-
-    document.getElementById('staff-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('staff-id').value;
-
-      const payload = {
-        name: document.getElementById('staff-name').value.trim(),
-        discord_id: document.getElementById('staff-discord').value.trim(),
-        rank: document.getElementById('staff-rank').value,
-        status: document.getElementById('staff-status').value,
-        joined_at: document.getElementById('staff-joined').value,
-        rank_obtained_at: document.getElementById('staff-rank-date').value,
-        encargado_de: getPickerValues('picker-encargado'),
-        principal_de: getPickerValues('picker-principal'),
-        subrangos: getPickerValues('picker-subrangos'),
-        notes: document.getElementById('staff-notes').value.trim()
-      };
-
-      try {
-        if (id) {
-          await api(`/api/staff/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showToast('Miembro actualizado correctamente.');
-        } else {
-          await api('/api/staff', { method: 'POST', body: JSON.stringify(payload) });
-          showToast('Miembro registrado en el censo.');
-        }
-        resetStaffForm();
-        switchView('censo');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
-      .forEach((id) => document.getElementById(id).addEventListener('input', renderStaffTable));
-
-    function syncQuickFilterButtons() {
-      const readyBtn = document.getElementById('btn-only-ready');
-      readyBtn.classList.toggle('btn-success', onlyReadyFilter);
-      readyBtn.classList.toggle('btn-secondary', !onlyReadyFilter);
-
-      const bajaBtn = document.getElementById('btn-only-baja');
-      bajaBtn.classList.toggle('btn-danger', onlyBajaFilter);
-      bajaBtn.classList.toggle('btn-secondary', !onlyBajaFilter);
-    }
-
-    document.getElementById('btn-clear-filters').addEventListener('click', () => {
-      ['filter-search', 'filter-rank', 'filter-encargado', 'filter-principal', 'filter-subrango', 'filter-status']
-        .forEach((id) => (document.getElementById(id).value = ''));
-      onlyReadyFilter = false;
-      onlyBajaFilter = false;
-      syncQuickFilterButtons();
-      renderStaffTable();
-    });
-
-    document.getElementById('btn-only-ready').addEventListener('click', () => {
-      onlyReadyFilter = !onlyReadyFilter;
-      syncQuickFilterButtons();
-      renderStaffTable();
-    });
-
-    document.getElementById('btn-only-baja').addEventListener('click', () => {
-      onlyBajaFilter = !onlyBajaFilter;
-      syncQuickFilterButtons();
-      renderStaffTable();
-    });
-
-    document.getElementById('card-stat-baja').addEventListener('click', () => {
-      onlyBajaFilter = !onlyBajaFilter;
-      syncQuickFilterButtons();
-      renderStaffTable();
-    });
-
-    document.getElementById('btn-sort').addEventListener('click', (e) => {
-      sortAsc = !sortAsc;
-      e.target.textContent = sortAsc ? '⬆️ Menor a Mayor' : '⬇️ Mayor a Menor';
-      renderStaffTable();
-    });
-
-    // ========================
-    // MODAL EXPEDIENTE, WARNS & FEEDBACKS
-    // ========================
-
-    window.openDossier = async (staffId, preselectType = null) => {
-      activeModalStaffId = staffId;
-      document.getElementById('dossier-modal').classList.remove('hidden');
-      if (preselectType) {
-        document.getElementById('feedback-type').value = preselectType;
-      }
-      refreshActiveModal();
-      await loadFeedbacks(staffId);
-    };
-
-    function refreshActiveModal() {
-      const member = staffList.find((s) => s.id === activeModalStaffId);
-      if (!member) {
-        closeModal();
-        return;
-      }
-
-      const promo = getPromoInfo(member);
-      const canEdit = ['owner', 'admin'].includes(currentUser.role);
-      const statusMeta = config.statusMeta.find((st) => st.name === member.status) || config.statusMeta[0];
-      const maxW = config.maxWarns || 3;
-      const warns = Number(member.warn_count || 0);
-      const isBaja = warns >= maxW;
-
-      document.getElementById('modal-staff-name').textContent = member.name;
-      document.getElementById('modal-staff-badges').innerHTML = `
-        ${renderRankBadge(member.rank)}
-        <span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>
-        <span class="tag-chip" style="--c-color:${isBaja ? '#fecaca' : warns > 0 ? '#fcd34d' : '#6ee7b7'}; --c-border:${isBaja ? '#ef4444' : warns > 0 ? '#f59e0b' : '#10b981'}; --c-bg:${isBaja ? 'rgba(239,68,68,0.24)' : warns > 0 ? 'rgba(245,158,11,0.16)' : 'rgba(16,185,129,0.14)'};">
-          ${isBaja ? '🚨' : '⚠️'} Warns: ${warns} / ${maxW}
-        </span>
-        <span class="discord-copy" style="margin-top:0;" onclick="copyText('${escapeHtml(member.discord_id)}')">ID: ${escapeHtml(member.discord_id)}</span>
-      `;
-
-      const bajaBanner = document.getElementById('modal-baja-banner');
-      if (isBaja) {
-        bajaBanner.classList.remove('hidden');
-        document.getElementById('modal-baja-sub').textContent =
-          `${member.name} acumula ${warns}/${maxW} Warns. De acuerdo a la normativa corresponde baja del Staff.`;
-        document.getElementById('modal-baja-actions').innerHTML = canEdit
-          ? `<button class="btn btn-warning btn-sm" onclick="changeStaffStatus(${member.id}, 'Inactivo')">🔴 Marcar Inactivo</button>
-             <button class="btn btn-danger btn-sm" onclick="deleteStaff(${member.id})">🗑️ Dar de Baja</button>`
-          : '';
-      } else {
-        bajaBanner.classList.add('hidden');
-      }
-
-      document.getElementById('modal-dossier-info').innerHTML = `
-        <div class="dossier-box">
-          <small>📅 Ingreso al Staff</small>
-          <strong>${formatDateShort(member.joined_at)}</strong>
-          <div class="muted">${formatDuration(promo.daysJoined)} en el equipo</div>
-        </div>
-        <div class="dossier-box">
-          <small>⬆️ Rango Actual Obtenido</small>
-          <strong>${formatDateShort(member.rank_obtained_at)}</strong>
-          <div class="muted">${formatDuration(promo.daysInRank)} con este rango</div>
-        </div>
-        <div class="dossier-box">
-          <small>🎯 Meta de Ascenso</small>
-          <strong>${promo.isMax ? '👑 Rango Máximo' : `${promo.rankMeta.weeksToPromote} semanas (${promo.requiredDays}d)`}</strong>
-          <div class="muted">${promo.isMax ? 'Sin próximo nivel' : promo.isReady ? '✅ Tiempo cumplido' : `Faltan ${promo.remainingDays} días`}</div>
-        </div>
-        <div class="dossier-box" style="${isBaja ? 'border-color:#ef4444; background:rgba(239,68,68,0.12);' : ''}">
-          <small>⚠️ Conteo de Warns</small>
-          <strong style="color:${isBaja ? '#fca5a5' : warns > 0 ? '#fcd34d' : '#6ee7b7'};">${warns} / ${maxW}</strong>
-          <div class="muted">${isBaja ? '🚨 Límite superado (Baja)' : `Restan ${maxW - warns} para baja`}</div>
-        </div>
-      `;
-
-      const promoteBar = document.getElementById('modal-promote-bar');
-      if (canEdit && !promo.isMax) {
-        promoteBar.classList.remove('hidden');
-        document.getElementById('modal-promote-text').innerHTML = promo.isReady
-          ? `<strong>🚀 ¡Listo para ascender!</strong> Ya cumplió las ${promo.rankMeta.weeksToPromote} semanas para subir a <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong>.`
-          : `Siguiente rango: <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong> (faltan ${promo.remainingDays} días, pero puedes ascenderlo manualmente si lo decides).`;
-      } else {
-        promoteBar.classList.add('hidden');
-      }
-
-      const notesBox = document.getElementById('modal-notes-box');
-      if (member.notes) {
-        notesBox.classList.remove('hidden');
-        document.getElementById('modal-notes-text').textContent = member.notes;
-      } else {
-        notesBox.classList.add('hidden');
-      }
-
-      document.getElementById('feedback-form-wrapper').classList.toggle('hidden', !canEdit);
-    }
-
-    async function loadFeedbacks(staffId) {
-      const listEl = document.getElementById('feedback-list');
-      listEl.innerHTML = '<div class="muted">Cargando expediente...</div>';
-      try {
-        const items = await api(`/api/staff/${staffId}/feedbacks`);
-        document.getElementById('modal-fb-count').textContent = items.length;
-        const canEdit = ['owner', 'admin'].includes(currentUser.role);
-
-        if (items.length === 0) {
-          listEl.innerHTML = '<div class="muted" style="text-align:center; padding:18px;">Aún no hay feedbacks ni warns registrados para este miembro.</div>';
-          return;
-        }
-
-        listEl.innerHTML = items
-          .map((fb) => {
-            const typeMeta = config.feedbackTypes.find((t) => t.name === fb.type) || config.feedbackTypes[0];
-            const dateText = fb.created_at ? fb.created_at.slice(0, 16).replace('T', ' ') : '';
-            const delBtn = canEdit
-              ? `<button class="btn btn-danger btn-sm" onclick="deleteFeedback(${fb.id})">🗑️</button>`
-              : '';
-
-            return `
-              <div class="feedback-item">
-                <div class="feedback-item-top">
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span class="tag-chip" style="--c-color:${typeMeta.color}; --c-border:${typeMeta.border}; --c-bg:${typeMeta.bg};">${typeMeta.emoji} ${escapeHtml(typeMeta.name)}</span>
-                    <strong style="font-size:0.84rem;">${escapeHtml(fb.author_name)}</strong>
-                    <span class="muted" style="font-size:0.75rem;">${escapeHtml(dateText)}</span>
-                  </div>
-                  ${delBtn}
-                </div>
-                <div class="feedback-comment">${escapeHtml(fb.comment)}</div>
-              </div>
-            `;
-          })
-          .join('');
-      } catch (err) {
-        listEl.innerHTML = `<div class="error-msg">${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    function openBajaAlertModal(staffId, staffName, warnCount) {
-      const maxW = config.maxWarns || 3;
-      const canEdit = ['owner', 'admin'].includes(currentUser.role);
-      document.getElementById('baja-alert-message').innerHTML =
-        `<strong>${escapeHtml(staffName)}</strong> acaba de llegar a <strong>${warnCount} / ${maxW} Warns</strong> (3er aviso).`;
-
-      document.getElementById('baja-alert-buttons').innerHTML = canEdit
-        ? `<button class="btn btn-warning" onclick="changeStaffStatus(${staffId}, 'Inactivo'); closeBajaAlertModal();">🔴 Marcar Inactivo</button>
-           <button class="btn btn-danger" onclick="deleteStaff(${staffId})">🗑️ Dar de Baja (Eliminar)</button>
-           <button class="btn btn-secondary" onclick="closeBajaAlertModal()">Entendido</button>`
-        : `<button class="btn btn-primary" onclick="closeBajaAlertModal()">Entendido</button>`;
-
-      document.getElementById('baja-alert-modal').classList.remove('hidden');
-    }
-
-    window.closeBajaAlertModal = () => {
-      document.getElementById('baja-alert-modal').classList.add('hidden');
-    };
-
-    document.getElementById('btn-close-baja-alert').addEventListener('click', closeBajaAlertModal);
-    document.getElementById('baja-alert-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'baja-alert-modal') closeBajaAlertModal();
-    });
-
-    document.getElementById('btn-modal-promote').addEventListener('click', () => {
-      if (activeModalStaffId) promoteStaff(activeModalStaffId);
-    });
-
-    document.getElementById('feedback-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!activeModalStaffId) return;
-      const targetId = activeModalStaffId;
-      const type = document.getElementById('feedback-type').value;
-      const comment = document.getElementById('feedback-comment').value.trim();
-      if (!comment) return;
-
-      try {
-        const res = await api(`/api/staff/${targetId}/feedbacks`, {
-          method: 'POST',
-          body: JSON.stringify({ type, comment })
-        });
-        document.getElementById('feedback-comment').value = '';
-        showToast(res.message || 'Registro guardado.');
-
-        if (res.reached_baja) {
-          openBajaAlertModal(targetId, res.staff_name, res.warn_count);
-        }
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    window.deleteFeedback = async (feedbackId) => {
-      if (!confirm('¿Eliminar este registro del expediente?')) return;
-      try {
-        await api(`/api/feedbacks/${feedbackId}`, { method: 'DELETE' });
-        showToast('Registro eliminado.');
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    function closeModal() {
-      activeModalStaffId = null;
-      document.getElementById('dossier-modal').classList.add('hidden');
-    }
-
-    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-    document.getElementById('dossier-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'dossier-modal') closeModal();
-    });
-
-    // ========================
-    // GESTIÓN DE ACCESOS (SOLO OWNER Y GESTORES AUTORIZADOS)
-    // ========================
-
-    async function loadUsers() {
-      if (!canCurrentUserManageAccess()) return;
-      try {
-        usersList = await api('/api/users');
-        const pendingCount = usersList.filter((u) => u.role === 'pendiente').length;
-        const badge = document.getElementById('pending-badge');
-        const isOwner = currentUser.role === 'owner';
-
-        badge.textContent = pendingCount;
-        badge.classList.toggle('hidden', pendingCount === 0);
-
-        const banner = document.getElementById('access-mode-banner');
-        if (isOwner) {
-          banner.innerHTML =
-            '👑 <strong>Modo Propietario Principal:</strong> Esta pestaña está oculta para los demás. Solo tú eliges quién puede ver y usar Gestión de Accesos.';
-        } else {
-          banner.innerHTML =
-            '🔑 <strong>Gestor de Accesos autorizado:</strong> Tienes acceso a esta sección para aprobar cuentas y asignar permisos. Solo el Propietario puede autorizar o quitar otros gestores.';
-        }
-
-        const roleLabels = {
-          owner: '👑 Propietario',
-          admin: '✅ Admin (Edita Censo)',
-          lector: '👁️ Solo Lectura',
-          pendiente: '⏳ Pendiente',
-          rechazado: '🚫 Bloqueado'
-        };
-
-        const tbody = document.getElementById('users-tbody');
-        tbody.innerHTML = usersList
-          .map((u) => {
-            let accessPermCell = '';
-            if (u.role === 'owner') {
-              accessPermCell = '<span class="tag-chip" style="--c-color:#fde047; --c-border:#eab308; --c-bg:rgba(234,179,8,0.16);">👑 Siempre (Dueño)</span>';
-            } else if (isOwner) {
-              const isApproved = ['admin', 'lector'].includes(u.role);
-              if (!isApproved) {
-                accessPermCell = '<span class="muted">Aprueba la cuenta primero</span>';
-              } else if (u.can_manage_access) {
-                accessPermCell = `
-                  <div class="action-group" style="align-items:center;">
-                    <span class="tag-chip" style="--c-color:#f9a8d4; --c-border:#ec4899; --c-bg:rgba(236,72,153,0.2);">🔑 Autorizado</span>
-                    <button class="btn btn-warning btn-sm" onclick="toggleAccessPermission(${u.id}, false)">🔒 Quitar</button>
-                  </div>`;
-              } else {
-                accessPermCell = `
-                  <button class="btn btn-pink-soft btn-sm" onclick="toggleAccessPermission(${u.id}, true)">🔑 Dar Gestión de Accesos</button>`;
-              }
-            } else {
-              accessPermCell = u.can_manage_access
-                ? '<span class="tag-chip" style="--c-color:#f9a8d4; --c-border:#ec4899; --c-bg:rgba(236,72,153,0.2);">🔑 Autorizado</span>'
-                : '<span class="muted">— Oculto</span>';
-            }
-
-            let actionsCell = '';
-            if (u.role === 'owner') {
-              actionsCell = '<span class="muted">Cuenta principal</span>';
-            } else if (u.id === currentUser.id) {
-              actionsCell = '<span class="muted">Tu cuenta</span>';
-            } else if (!isOwner && u.can_manage_access) {
-              actionsCell = '<span class="muted">Protegido (Gestor)</span>';
-            } else {
-              actionsCell = `
-                <div class="action-group">
-                  <button class="btn btn-success btn-sm" onclick="setUserRole(${u.id}, 'admin')">Dar Admin</button>
-                  <button class="btn btn-secondary btn-sm" onclick="setUserRole(${u.id}, 'lector')">Solo Lectura</button>
-                  <button class="btn btn-warning btn-sm" onclick="setUserRole(${u.id}, 'rechazado')">Bloquear</button>
-                  <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Eliminar</button>
-                </div>`;
-            }
-
-            return `
-              <tr>
-                <td><strong>${escapeHtml(u.name)}</strong></td>
-                <td><span class="discord-copy" onclick="copyText('${escapeHtml(u.discord_id)}')">${escapeHtml(u.discord_id)}</span></td>
-                <td>${roleLabels[u.role] || u.role}</td>
-                <td>${accessPermCell}</td>
-                <td>${actionsCell}</td>
-              </tr>
-            `;
-          })
-          .join('');
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    window.setUserRole = async (id, role) => {
-      try {
-        await api(`/api/users/${id}/role`, {
-          method: 'PATCH',
-          body: JSON.stringify({ role })
-        });
-        showToast('Permiso actualizado.');
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    window.toggleAccessPermission = async (id, allow) => {
-      try {
-        const res = await api(`/api/users/${id}/access-permission`, {
-          method: 'PATCH',
-          body: JSON.stringify({ can_manage_access: allow })
-        });
-        showToast(res.message);
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    window.deleteUser = async (id) => {
-      const target = usersList.find((u) => u.id === id);
-      if (!confirm(`¿Eliminar la cuenta de ${target ? target.name : 'este usuario'}?`)) return;
-      try {
-        await api(`/api/users/${id}`, { method: 'DELETE' });
-        showToast('Cuenta eliminada.');
-      } catch (err) {
-        showToast(err.message);
-      }
-    };
-
-    // ========================
-    // TIEMPO REAL (SOCKET.IO)
-    // ========================
-
-    socket.on('staff:updated', () => {
-      if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
-        loadStaff();
-      }
-    });
-
-    socket.on('feedback:updated', ({ staffId }) => {
-      if (activeModalStaffId === staffId) {
-        loadFeedbacks(staffId);
-      }
-    });
-
-    socket.on('warn:bajaAlert', ({ staffName, warnCount }) => {
-      if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
-        showToast(`🚨 3er Aviso (Baja): ${staffName} alcanzó ${warnCount}/3 Warns.`);
-      }
-    });
-
-    socket.on('users:updated', () => {
-      if (canCurrentUserManageAccess()) {
-        loadUsers();
-      }
-    });
-
-    socket.on('user:roleChanged', ({ userId, role, can_manage_access }) => {
-      if (currentUser && currentUser.id === userId) {
-        if (role === 'deleted') {
-          logout();
-          showToast('Tu cuenta fue eliminada.');
-        } else {
-          currentUser.role = role;
-          if (typeof can_manage_access === 'boolean') {
-            currentUser.can_manage_access = can_manage_access;
-          }
-          renderSessionState();
-          showToast('Tus permisos han sido actualizados.');
-        }
-      }
-    });
-
-    init();
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>
