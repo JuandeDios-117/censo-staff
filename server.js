@@ -15,7 +15,7 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'clave_secreta_censo_staff_2026';
 
-// OAuth2 Discord y Propietarios (soporta varios separados por coma)
+// OAuth2 Discord (solo lectura de cuenta) y Propietarios
 const DISCORD_CLIENT_ID = (process.env.DISCORD_CLIENT_ID || '').trim();
 const DISCORD_CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || '').trim();
 const DISCORD_REDIRECT_URI = (process.env.DISCORD_REDIRECT_URI || '').trim();
@@ -29,7 +29,7 @@ const OWNER_DISCORD_IDS = new Set(
 );
 
 const MAX_WARNS = 3;
-const MIN_ORIENTATIONS = 15;
+const DEFAULT_MIN_ORIENTATIONS = 15;
 const MAX_ORIENTATION_RANK_LEVEL = 4; // Moderador En Pruebas (1) hasta Moderador Experto (4)
 
 const RANKS_META = [
@@ -126,6 +126,17 @@ function findRankMeta(rankName) {
   return RANKS_META.find((r) => normalizeKey(r.name) === key) || null;
 }
 
+async function getMinOrientations() {
+  try {
+    const res = await db.execute({ sql: "SELECT value FROM app_settings WHERE key = 'min_orientations'", args: [] });
+    if (res.rows && res.rows.length > 0) {
+      const n = Math.floor(Number(res.rows[0].value));
+      if (!isNaN(n) && n >= 0) return n;
+    }
+  } catch {}
+  return DEFAULT_MIN_ORIENTATIONS;
+}
+
 function normalizeMultiList(raw, validMetaList) {
   let items = [];
   if (Array.isArray(raw)) items = raw;
@@ -163,6 +174,7 @@ function formatUserRow(row) {
 function formatStaffRow(row) {
   const rankMeta = findRankMeta(row.rank) || RANKS_META[0];
   const fallbackDate = row.created_at ? String(row.created_at).slice(0, 10) : todayISO();
+  const targetMeta = row.promo_target_rank ? findRankMeta(row.promo_target_rank) : null;
   return {
     id: Number(row.id),
     name: row.name,
@@ -176,6 +188,9 @@ function formatStaffRow(row) {
     joined_at: row.joined_at && String(row.joined_at).trim() ? String(row.joined_at).slice(0, 10) : fallbackDate,
     rank_obtained_at: row.rank_obtained_at && String(row.rank_obtained_at).trim() ? String(row.rank_obtained_at).slice(0, 10) : fallbackDate,
     orientations: Math.max(0, Math.floor(Number(row.orientations || 0))),
+    promo_queued: Boolean(Number(row.promo_queued || 0)),
+    promo_target_rank: targetMeta ? targetMeta.name : (rankMeta.nextRank || ''),
+    promo_note: row.promo_note || '',
     notes: row.notes || '',
     updated_by: row.updated_by || '',
     feedback_count: Number(row.feedback_count || 0),
@@ -208,7 +223,6 @@ function formatDepartureRow(row) {
 
 app.use(express.json());
 
-// Archivos estáticos sin caché viejo
 app.get('/', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile(path.join(__dirname, 'index.html')); });
 app.get('/styles.css', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile(path.join(__dirname, 'styles.css')); });
 app.get('/app.js', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile(path.join(__dirname, 'app.js')); });
@@ -260,10 +274,11 @@ function requireOwner(req, res, next) {
 }
 
 // ========================
-// CONFIG & LOGIN EXCLUSIVO CON DISCORD
+// CONFIG, SETTINGS & LOGIN EXCLUSIVO CON DISCORD
 // ========================
 
-app.get('/api/config', (req, res) => {
+app.get('/api/config', async (req, res) => {
+  const minOrientations = await getMinOrientations();
   res.json({
     oauthEnabled: Boolean(DISCORD_CLIENT_ID && DISCORD_CLIENT_SECRET),
     ranksMeta: RANKS_META,
@@ -274,9 +289,28 @@ app.get('/api/config', (req, res) => {
     feedbackTypes: FEEDBACK_TYPES,
     departureTypes: DEPARTURE_TYPES,
     maxWarns: MAX_WARNS,
-    minOrientations: MIN_ORIENTATIONS,
+    minOrientations,
     maxOrientationRankLevel: MAX_ORIENTATION_RANK_LEVEL
   });
+});
+
+app.put('/api/settings/orientations', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const val = Math.floor(Number(req.body.min_orientations));
+    if (isNaN(val) || val < 0 || val > 500) {
+      return res.status(400).json({ error: 'Ingresa un mínimo de orientaciones válido (entre 0 y 500).' });
+    }
+    await db.execute({
+      sql: `INSERT INTO app_settings (key, value, updated_at)
+            VALUES ('min_orientations', ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
+      args: [String(val)]
+    });
+    io.emit('settings:updated', { minOrientations: val });
+    res.json({ minOrientations: val, message: `Mínimo de orientaciones actualizado a ${val}.` });
+  } catch {
+    res.status(500).json({ error: 'No se pudo guardar el mínimo de orientaciones.' });
+  }
 });
 
 function getRedirectUri(req) {
@@ -362,7 +396,7 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
 });
 
 // ========================
-// CENSO DE STAFF + ORIENTACIONES
+// CENSO DE STAFF + ORIENTACIONES + COLA DE ASCENSOS
 // ========================
 
 app.get('/api/staff', requireAuth, requireApproved, async (req, res) => {
@@ -464,22 +498,139 @@ app.patch('/api/staff/:id/orientations', requireAuth, requireAdmin, async (req, 
     }
 
     let nextVal = Number(row.orientations || 0);
-    if (req.body.delta !== undefined) nextVal += Math.trunc(Number(req.body.delta || 0));
-    else if (req.body.orientations !== undefined) nextVal = Math.floor(Number(req.body.orientations || 0));
-    nextVal = Math.max(0, nextVal);
+    if (req.body.orientations !== undefined && req.body.orientations !== '') {
+      nextVal = Math.floor(Number(req.body.orientations));
+    } else if (req.body.delta !== undefined) {
+      nextVal += Math.trunc(Number(req.body.delta || 0));
+    }
+    if (isNaN(nextVal) || nextVal < 0) nextVal = 0;
 
+    const minOri = await getMinOrientations();
     await db.execute({
       sql: 'UPDATE staff SET orientations = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
       args: [nextVal, req.user.name, id]
     });
 
     io.emit('staff:updated');
-    res.json({ orientations: nextVal, message: `Orientaciones de ${row.name}: ${nextVal}/${MIN_ORIENTATIONS}` });
+    res.json({ orientations: nextVal, message: `Orientaciones de ${row.name}: ${nextVal}/${minOri}` });
   } catch {
     res.status(500).json({ error: 'No se pudieron actualizar las orientaciones.' });
   }
 });
 
+// Agregar o actualizar un miembro en la cola de ascensos
+app.post('/api/staff/:id/queue-promotion', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const currentRes = await db.execute({ sql: 'SELECT * FROM staff WHERE id = ?', args: [id] });
+    if (currentRes.rows.length === 0) return res.status(404).json({ error: 'Miembro no encontrado.' });
+
+    const member = formatStaffRow(currentRes.rows[0]);
+    const requestedTarget = req.body.target_rank ? findRankMeta(req.body.target_rank) : RANKS_META.find((r) => r.level === member.rank_level + 1);
+    if (!requestedTarget || requestedTarget.level <= member.rank_level) {
+      return res.status(400).json({ error: 'Selecciona un rango superior al rango actual.' });
+    }
+
+    const minOri = await getMinOrientations();
+    if (member.rank_level <= MAX_ORIENTATION_RANK_LEVEL && member.orientations < minOri) {
+      const missing = minOri - member.orientations;
+      return res.status(400).json({
+        error: `No puede entrar a ascensos: ${member.name} tiene ${member.orientations}/${minOri} orientaciones (le faltan ${missing}).`
+      });
+    }
+
+    const promo_note = String(req.body.note || '').trim();
+    await db.execute({
+      sql: 'UPDATE staff SET promo_queued = 1, promo_target_rank = ?, promo_note = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      args: [requestedTarget.name, promo_note, req.user.name, id]
+    });
+
+    io.emit('staff:updated');
+    res.json({ message: `${member.name} agregado a la lista de ascensos (→ ${requestedTarget.name}).` });
+  } catch {
+    res.status(500).json({ error: 'No se pudo agregar a la lista de ascensos.' });
+  }
+});
+
+// Quitar un miembro de la cola de ascensos
+app.delete('/api/staff/:id/queue-promotion', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await db.execute({
+      sql: "UPDATE staff SET promo_queued = 0, promo_target_rank = '', promo_note = '', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      args: [id]
+    });
+    io.emit('staff:updated');
+    res.json({ message: 'Retirado de la lista de ascensos.' });
+  } catch {
+    res.status(500).json({ error: 'No se pudo retirar de la lista de ascensos.' });
+  }
+});
+
+// Aplicar todos los ascensos programados en la cola con un solo clic
+app.post('/api/promotions/apply', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const minOri = await getMinOrientations();
+    const queuedRes = await db.execute('SELECT * FROM staff WHERE promo_queued = 1 ORDER BY rank_level ASC, name ASC');
+    const rows = queuedRes.rows || [];
+    if (rows.length === 0) return res.status(400).json({ error: 'No hay ascensos programados en la lista.' });
+
+    const today = todayISO();
+    const applied = [];
+    const skipped = [];
+
+    for (const r of rows) {
+      const member = formatStaffRow(r);
+      const targetMeta = findRankMeta(member.promo_target_rank) || RANKS_META.find((x) => x.level === member.rank_level + 1);
+
+      if (!targetMeta || targetMeta.level <= member.rank_level) {
+        skipped.push(`${member.name} (rango destino inválido)`);
+        continue;
+      }
+      if (member.rank_level <= MAX_ORIENTATION_RANK_LEVEL && member.orientations < minOri) {
+        skipped.push(`${member.name} (${member.orientations}/${minOri} orient.)`);
+        continue;
+      }
+
+      const oriNote = member.rank_level <= MAX_ORIENTATION_RANK_LEVEL ? ` · ${member.orientations} orientaciones` : '';
+      const extraNote = member.promo_note ? ` — ${member.promo_note}` : '';
+
+      await db.execute({
+        sql: `UPDATE staff SET
+              rank = ?, rank_level = ?, rank_obtained_at = ?, orientations = 0,
+              promo_queued = 0, promo_target_rank = '', promo_note = '',
+              updated_by = ?, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ?`,
+        args: [targetMeta.name, targetMeta.level, today, req.user.name, member.id]
+      });
+
+      await db.execute({
+        sql: 'INSERT INTO staff_feedbacks (staff_id, author_name, author_discord_id, type, comment) VALUES (?, ?, ?, ?, ?)',
+        args: [member.id, req.user.name, req.user.discord_id, 'Ascenso', `Ascendido de ${member.rank} a ${targetMeta.emoji} ${targetMeta.name}${oriNote}${extraNote}.`]
+      });
+
+      applied.push({ id: member.id, name: member.name, newRank: targetMeta.name });
+      io.emit('feedback:updated', { staffId: member.id });
+    }
+
+    io.emit('staff:updated');
+    if (applied.length === 0) {
+      return res.status(400).json({ error: `No se aplicó ningún ascenso. Bloqueados: ${skipped.join(', ')}` });
+    }
+
+    const skipTxt = skipped.length ? ` · Omitidos: ${skipped.join(', ')}` : '';
+    res.json({
+      appliedCount: applied.length,
+      applied,
+      skipped,
+      message: `${applied.length} ascenso(s) aplicados correctamente${skipTxt}.`
+    });
+  } catch (err) {
+    res.status(500).json({ error: `Error aplicando ascensos: ${err.message}` });
+  }
+});
+
+// Ascenso individual rápido
 app.post('/api/staff/:id/promote', requireAuth, requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -487,14 +638,14 @@ app.post('/api/staff/:id/promote', requireAuth, requireAdmin, async (req, res) =
     if (currentRes.rows.length === 0) return res.status(404).json({ error: 'Miembro no encontrado.' });
 
     const member = formatStaffRow(currentRes.rows[0]);
-    const nextMeta = RANKS_META.find((r) => r.level === member.rank_level + 1);
-    if (!nextMeta) return res.status(400).json({ error: 'Ya posee el rango máximo.' });
+    const nextMeta = (req.body?.target_rank ? findRankMeta(req.body.target_rank) : null) || RANKS_META.find((r) => r.level === member.rank_level + 1);
+    if (!nextMeta || nextMeta.level <= member.rank_level) return res.status(400).json({ error: 'Ya posee el rango máximo.' });
 
-    // Bloqueo obligatorio: mínimo 15 orientaciones de Moderador Experto hacia abajo
-    if (member.rank_level <= MAX_ORIENTATION_RANK_LEVEL && member.orientations < MIN_ORIENTATIONS) {
-      const missing = MIN_ORIENTATIONS - member.orientations;
+    const minOri = await getMinOrientations();
+    if (member.rank_level <= MAX_ORIENTATION_RANK_LEVEL && member.orientations < minOri) {
+      const missing = minOri - member.orientations;
       return res.status(400).json({
-        error: `No puede ascender: tiene ${member.orientations}/${MIN_ORIENTATIONS} orientaciones (le faltan ${missing}).`
+        error: `No puede ascender: tiene ${member.orientations}/${minOri} orientaciones (le faltan ${missing}).`
       });
     }
 
@@ -502,7 +653,11 @@ app.post('/api/staff/:id/promote', requireAuth, requireAdmin, async (req, res) =
     const oriNote = member.rank_level <= MAX_ORIENTATION_RANK_LEVEL ? ` (${member.orientations} orientaciones completadas)` : '';
 
     await db.execute({
-      sql: 'UPDATE staff SET rank = ?, rank_level = ?, rank_obtained_at = ?, orientations = 0, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      sql: `UPDATE staff SET
+            rank = ?, rank_level = ?, rank_obtained_at = ?, orientations = 0,
+            promo_queued = 0, promo_target_rank = '', promo_note = '',
+            updated_by = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?`,
       args: [nextMeta.name, nextMeta.level, today, req.user.name, id]
     });
 
@@ -532,7 +687,6 @@ app.patch('/api/staff/:id/status', requireAuth, requireAdmin, async (req, res) =
   }
 });
 
-// DAR DE BAJA A UN STAFF ACTIVO (LO MUEVE AL REPORTE DE BAJAS CON MOTIVO, FECHA Y RANGO)
 app.post('/api/staff/:id/baja', requireAuth, requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -578,7 +732,7 @@ app.post('/api/staff/:id/baja', requireAuth, requireAdmin, async (req, res) => {
 });
 
 // ========================
-// REPORTE DE BAJAS (HISTORIAL DE STAFF QUE SE FUERON)
+// REPORTE DE BAJAS
 // ========================
 
 app.get('/api/departures', requireAuth, requireApproved, async (req, res) => {
@@ -631,7 +785,7 @@ app.delete('/api/departures/:id', requireAuth, requireAdmin, async (req, res) =>
 });
 
 // ========================
-// FEEDBACKS & WARNS POR STAFF
+// FEEDBACKS & WARNS
 // ========================
 
 app.get('/api/staff/:id/feedbacks', requireAuth, requireApproved, async (req, res) => {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STAFF ORIGEN ROLEPLAY · Censo General</title>
+  <title>STAFF ORIGEN ROLEPLAY · Censo Administrativo</title>
   <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,31 +11,6 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="neon-top-line"></div>
-
-  <!-- CABECERA GLOBAL -->
-  <header class="brand-header">
-    <div class="brand-left">
-      <div class="brand-logo-ring">
-        <img src="/logo.png" alt="Origen RP" onerror="this.style.display='none';" />
-      </div>
-      <div>
-        <div class="brand-title">
-          <span>STAFF</span>
-          <span class="pink-word">ORIGEN</span>
-          <span class="sub-word">ROLEPLAY</span>
-        </div>
-        <div class="brand-sub">Censo Administrativo · Orientaciones · Ascensos · Warns · Reporte de Bajas</div>
-      </div>
-    </div>
-
-    <div class="clocks-bar" title="Horarios en tiempo real">
-      <div class="clock-chip clock-mx"><span class="cc">MX</span><span class="ct" data-tz="America/Mexico_City">--:--:--</span></div>
-      <div class="clock-chip clock-ar"><span class="cc">AR</span><span class="ct" data-tz="America/Argentina/Buenos_Aires">--:--:--</span></div>
-      <div class="clock-chip clock-es"><span class="cc">ES</span><span class="ct" data-tz="Europe/Madrid">--:--:--</span></div>
-      <div class="clock-chip clock-us"><span class="cc">US</span><span class="ct" data-tz="America/New_York">--:--:--</span></div>
-    </div>
-  </header>
 
   <!-- 1. LOGIN EXCLUSIVO CON DISCORD -->
   <section id="auth-screen" class="auth-page">
@@ -43,8 +18,8 @@
       <div class="auth-logo-wrap">
         <img src="/logo.png" alt="Logo" onerror="this.style.display='none';" />
       </div>
-      <h1>Acceso Staff Origen</h1>
-      <p class="muted" style="margin-bottom:24px; line-height:1.55;">
+      <h1>Staff Origen RP</h1>
+      <p class="muted" style="margin-bottom:26px; line-height:1.55;">
         Inicia sesión con tu cuenta de Discord para detectar tu usuario automáticamente y acceder al Censo de Staff.
       </p>
 
@@ -58,19 +33,19 @@
       </a>
 
       <div class="auth-note">
-        Solo se lee tu usuario e ID de Discord para identificarte en el panel. No se modifican roles ni permisos de tu servidor.
+        Solo se lee tu cuenta de Discord para identificarte en el panel. No se modifican roles ni permisos de tu servidor.
       </div>
     </div>
   </section>
 
-  <!-- 2. PANTALLA PENDIENTE / BLOQUEADA -->
+  <!-- 2. PENDIENTE / BLOQUEADO -->
   <section id="pending-screen" class="auth-page hidden">
     <div class="auth-card text-center">
-      <img id="pending-avatar" class="hidden" alt="Avatar" style="width:62px; height:62px; border-radius:50%; margin:0 auto 12px; display:block; border:2px solid var(--border-strong);" />
+      <img id="pending-avatar" class="hidden" alt="Avatar" style="width:64px; height:64px; border-radius:50%; margin:0 auto 14px; display:block; border:2px solid var(--border-accent);" />
       <div id="pending-icon" style="font-size:2rem; margin-bottom:8px;">⏳</div>
-      <h1 id="pending-title" style="font-size:1.25rem; margin-bottom:8px;">ACCESO PENDIENTE</h1>
-      <p id="pending-desc" class="muted" style="line-height:1.5;">
-        Tu cuenta de Discord fue detectada correctamente. Espera a que un Propietario o Gestor autorizado apruebe tu acceso.
+      <h1 id="pending-title" style="font-size:1.28rem; margin-bottom:8px;">ACCESO PENDIENTE</h1>
+      <p id="pending-desc" class="muted" style="line-height:1.55;">
+        Tu cuenta de Discord fue detectada y guardada. Espera a que un Propietario o Gestor apruebe tu acceso.
       </p>
       <div class="pending-info">
         <div><span class="muted">Usuario Discord:</span> <strong id="pending-name"></strong></div>
@@ -83,230 +58,349 @@
     </div>
   </section>
 
-  <!-- 3. PANEL PRINCIPAL -->
-  <div id="app-screen" class="hidden">
-    <nav class="subnav-bar">
-      <div class="nav-tabs">
-        <button class="nav-btn active" data-view="censo">📋 Censo General</button>
-        <button class="nav-btn" data-view="bajas">
-          📤 Reporte de Bajas <span id="bajas-badge" class="badge-count baja hidden">0</span>
-        </button>
-        <button class="nav-btn hidden" id="nav-register" data-view="form">➕ Registrar Staff</button>
-        <button class="nav-btn hidden" id="nav-access" data-view="access">
-          🔐 Gestión de Accesos <span id="pending-badge" class="badge-count hidden">0</span>
-        </button>
+  <!-- 3. PANEL PRINCIPAL CON SIDEBAR PROFESIONAL -->
+  <div id="app-screen" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-logo">
+            <img src="/logo.png" alt="Origen RP" onerror="this.style.display='none';" />
+          </div>
+          <div>
+            <div class="sb-title">STAFF <span>ORIGEN</span></div>
+            <div class="sb-sub">Censo Administrativo</div>
+          </div>
+        </div>
+
+        <div class="sb-label">GESTIÓN</div>
+        <nav class="sb-nav">
+          <button class="nav-btn active" id="nav-censo" data-view="censo">
+            <span class="nav-btn-left">📋 Censo General</span>
+          </button>
+          <button class="nav-btn" id="nav-ascensos" data-view="ascensos">
+            <span class="nav-btn-left">🚀 Ascensos</span>
+            <span id="ascensos-badge" class="badge-count promo hidden">0</span>
+          </button>
+          <button class="nav-btn" id="nav-bajas" data-view="bajas">
+            <span class="nav-btn-left">📤 Reporte de Bajas</span>
+            <span id="bajas-badge" class="badge-count baja hidden">0</span>
+          </button>
+        </nav>
+
+        <div class="sb-label hidden" id="sb-admin-label">ADMINISTRACIÓN</div>
+        <nav class="sb-nav">
+          <button class="nav-btn hidden" id="nav-register" data-view="form">
+            <span class="nav-btn-left">➕ Registrar Staff</span>
+          </button>
+          <button class="nav-btn hidden" id="nav-access" data-view="access">
+            <span class="nav-btn-left">🔐 Gestión de Accesos</span>
+            <span id="pending-badge" class="badge-count hidden">0</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="user-area">
-        <div class="user-pill">
+      <div class="sb-footer">
+        <div class="sb-user-card">
           <img id="user-avatar" class="user-avatar hidden" alt="Avatar" />
-          <strong id="user-name"></strong>
-          <span id="user-role" class="role-tag"></span>
+          <div style="min-width:0;">
+            <div class="sb-user-name" id="user-name"></div>
+            <span class="role-tag" id="user-role"></span>
+          </div>
         </div>
-        <button id="btn-logout" class="btn btn-sm" type="button">Salir</button>
+        <button id="btn-logout" class="btn btn-sm" type="button" style="width:100%;">↪ Cerrar Sesión</button>
       </div>
-    </nav>
+    </aside>
 
-    <main class="container">
-      <!-- VISTA 1: CENSO GENERAL -->
-      <section id="view-censo" class="view">
-        <div class="stats-grid">
-          <div class="stat-card"><span class="stat-label">👥 Total Staff</span><strong id="stat-total">0</strong></div>
-          <div class="stat-card stat-ok"><span class="stat-label">🟢 Operativos</span><strong id="stat-operativo">0</strong></div>
-          <div class="stat-card stat-promo"><span class="stat-label">🚀 Listos para Ascenso</span><strong id="stat-ready">0</strong></div>
-          <div class="stat-card stat-warn"><span class="stat-label">🟡 Ausencia</span><strong id="stat-ausencia">0</strong></div>
-          <div class="stat-card stat-low"><span class="stat-label">🟠 Bajo Rendimiento</span><strong id="stat-bajo">0</strong></div>
-          <div class="stat-card stat-baja" id="card-stat-baja" title="Clic para filtrar Staff con 3+ Warns"><span class="stat-label">🚨 En Baja (3+ Warns)</span><strong id="stat-baja">0</strong></div>
+    <div class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title" id="topbar-title">Censo General de Staff</div>
+          <div class="topbar-sub" id="topbar-sub">Jerarquía activa, orientaciones manuales, áreas, warns y estado operativo</div>
         </div>
 
-        <div class="search-panel">
-          <div class="search-row-top">
-            <input type="text" id="filter-search" placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango..." />
-            <button id="btn-only-ready" class="btn" type="button">🚀 Ascensos</button>
-            <button id="btn-only-baja" class="btn" type="button">🚨 3 Warns</button>
-            <button id="btn-sort" class="btn" type="button">⬆️ Menor a Mayor</button>
-            <button id="btn-clear-filters" class="btn btn-pink-soft" type="button">✖ Limpiar</button>
+        <div class="clocks-bar" title="Horarios en tiempo real">
+          <div class="clock-chip clock-mx"><span class="cc">MX</span><span class="ct" data-tz="America/Mexico_City">--:--:--</span></div>
+          <div class="clock-chip clock-ar"><span class="cc">AR</span><span class="ct" data-tz="America/Argentina/Buenos_Aires">--:--:--</span></div>
+          <div class="clock-chip clock-es"><span class="cc">ES</span><span class="ct" data-tz="Europe/Madrid">--:--:--</span></div>
+          <div class="clock-chip clock-us"><span class="cc">US</span><span class="ct" data-tz="America/New_York">--:--:--</span></div>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- VISTA 1: CENSO GENERAL -->
+        <section id="view-censo" class="view">
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-label">👥 Total Staff</span><strong id="stat-total">0</strong></div>
+            <div class="stat-card stat-ok"><span class="stat-label">🟢 Operativos</span><strong id="stat-operativo">0</strong></div>
+            <div class="stat-card stat-promo"><span class="stat-label">🚀 Listos para Ascenso</span><strong id="stat-ready">0</strong></div>
+            <div class="stat-card stat-warn"><span class="stat-label">🟡 Ausencia</span><strong id="stat-ausencia">0</strong></div>
+            <div class="stat-card stat-baja" id="card-stat-baja" title="Filtrar Staff con 3+ Warns"><span class="stat-label">🚨 En Baja (3+ Warns)</span><strong id="stat-baja">0</strong></div>
           </div>
-          <div class="search-row-filters">
-            <select id="filter-rank"><option value="">Todos los rangos</option></select>
-            <select id="filter-encargado"><option value="">Todos (Encargado de)</option></select>
-            <select id="filter-principal"><option value="">Todos (Principal de)</option></select>
-            <select id="filter-subrango"><option value="">Todos los subrangos</option></select>
-            <select id="filter-status"><option value="">Todos los estados</option></select>
-          </div>
-        </div>
 
-        <div class="table-card">
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Staff / Ingreso</th>
-                  <th>Rango &amp; Ascenso</th>
-                  <th>Orientaciones (Mín. 15)</th>
-                  <th>Encargados &amp; Principales</th>
-                  <th>Subrangos</th>
-                  <th style="text-align:center;">Warns (3 = Baja)</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="staff-tbody">
-                <tr><td colspan="8" class="empty-cell">Cargando censo...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- VISTA 2: REPORTE DE BAJAS -->
-      <section id="view-bajas" class="view hidden">
-        <div class="stats-grid">
-          <div class="stat-card"><span class="stat-label">📤 Total Bajas</span><strong id="baja-stat-total">0</strong></div>
-          <div class="stat-card"><span class="stat-label">👋 Bajas Voluntarias</span><strong id="baja-stat-vol" style="color:#60a5fa;">0</strong></div>
-          <div class="stat-card stat-baja"><span class="stat-label">🚨 Expulsiones / Falta Grave</span><strong id="baja-stat-exp">0</strong></div>
-          <div class="stat-card stat-warn"><span class="stat-label">⏳ Por Inactividad</span><strong id="baja-stat-inac">0</strong></div>
-        </div>
-
-        <div class="table-card">
-          <div class="card-header">
-            <div>
-              <h3>📤 Reporte Oficial de Bajas de Staff</h3>
-              <p class="muted">Registro histórico de salidas con rango al retirarse, fecha exacta, motivo detallado y responsable.</p>
+          <div class="search-panel">
+            <div class="search-row-top">
+              <input type="text" id="filter-search" placeholder="🔍 Buscar por nombre, ID de Discord, encargado, principal o subrango..." />
+              <button id="btn-only-ready" class="btn" type="button">🚀 Ascensos</button>
+              <button id="btn-only-baja" class="btn" type="button">🚨 3 Warns</button>
+              <button id="btn-sort" class="btn" type="button">⬆️ Menor a Mayor</button>
+              <button id="btn-clear-filters" class="btn btn-pink-soft" type="button">✖ Limpiar</button>
             </div>
-            <div class="action-group">
-              <input type="text" id="baja-search" placeholder="🔍 Buscar nombre, ID o motivo..." style="width:240px;" />
-              <select id="baja-filter-type" style="width:190px;"><option value="">Todos los tipos</option></select>
-              <select id="baja-filter-rank" style="width:195px;"><option value="">Todos los rangos</option></select>
-              <button id="btn-open-manual-baja" class="btn btn-primary btn-sm hidden" type="button">➕ Registrar Baja Manual</button>
+            <div class="search-row-filters">
+              <select id="filter-rank"><option value="">Todos los rangos</option></select>
+              <select id="filter-encargado"><option value="">Todos (Encargado de)</option></select>
+              <select id="filter-principal"><option value="">Todos (Principal de)</option></select>
+              <select id="filter-subrango"><option value="">Todos los subrangos</option></select>
+              <select id="filter-status"><option value="">Todos los estados</option></select>
             </div>
           </div>
 
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Ex-Staff / ID Discord</th>
-                  <th>Rango al Salir</th>
-                  <th>Tipo &amp; Fecha de Baja</th>
-                  <th>Motivo Detallado</th>
-                  <th>Procesado Por</th>
-                  <th id="th-baja-actions" class="hidden">Acción</th>
-                </tr>
-              </thead>
-              <tbody id="bajas-tbody">
-                <tr><td colspan="6" class="empty-cell">Cargando reporte de bajas...</td></tr>
-              </tbody>
-            </table>
+          <div class="panel-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Staff / Ingreso</th>
+                    <th>Rango &amp; Ascenso</th>
+                    <th id="censo-ori-th-label">Orientaciones (Mín. 15)</th>
+                    <th>Áreas &amp; Subrangos</th>
+                    <th>Estado &amp; Warns</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-tbody">
+                  <tr><td colspan="6" class="empty-cell">Cargando censo...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- VISTA 3: REGISTRAR / EDITAR STAFF -->
-      <section id="view-form" class="view hidden">
-        <div class="form-card">
-          <div class="form-card-header">
-            <h3 id="staff-form-title">➕ Registrar Nuevo Miembro del Staff</h3>
-            <button id="btn-cancel-edit" class="btn btn-sm hidden" type="button">Cancelar edición</button>
+        <!-- VISTA 2: GESTIÓN DE ASCENSOS -->
+        <section id="view-ascensos" class="view hidden">
+          <div class="stats-grid">
+            <div class="stat-card stat-promo"><span class="stat-label">📋 En Cola de Ascensos</span><strong id="promo-stat-queued">0</strong></div>
+            <div class="stat-card stat-ok"><span class="stat-label">🚀 Listos (Tiempo + Orient.)</span><strong id="promo-stat-ready">0</strong></div>
+            <div class="stat-card stat-warn"><span class="stat-label">🔒 Bloqueados por Orientaciones</span><strong id="promo-stat-blocked">0</strong></div>
           </div>
 
-          <form id="staff-form">
-            <input type="hidden" id="staff-id" />
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="staff-name">Nombre del Staff *</label>
-                <input type="text" id="staff-name" placeholder="Nombre IC / Discord" required />
+          <div class="promo-top-grid">
+            <!-- Configuración de mínimo de orientaciones -->
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="card-header">
+                <h3>⚙️ Mínimo de Orientaciones</h3>
               </div>
-
-              <div class="form-group">
-                <label for="staff-discord">ID de Discord *</label>
-                <input type="text" id="staff-discord" placeholder="Ej. 728193847261524312" required />
-              </div>
-
-              <div class="form-group">
-                <label for="staff-rank">Rango (Menor a Mayor) *</label>
-                <select id="staff-rank" required></select>
-              </div>
-
-              <div class="form-group">
-                <label for="staff-status">Estado Operativo</label>
-                <select id="staff-status"></select>
-              </div>
-
-              <div class="form-group">
-                <label for="staff-joined">📅 Fecha de Ingreso</label>
-                <input type="date" id="staff-joined" required />
-              </div>
-
-              <div class="form-group">
-                <label for="staff-rank-date">⬆️ Fecha Rango Actual</label>
-                <input type="date" id="staff-rank-date" required />
-              </div>
-
-              <div class="form-group" id="field-staff-orientations">
-                <label for="staff-orientations">🧭 Orientaciones (Mín. 15 para ascender)</label>
-                <input type="number" id="staff-orientations" min="0" step="1" value="0" />
+              <div class="card-body">
+                <p id="min-ori-readonly-msg" class="muted" style="line-height:1.55; margin-bottom:16px;"></p>
+                <div id="min-ori-editor-row">
+                  <div class="form-group">
+                    <label for="min-ori-input">Orientaciones mínimas para ascender</label>
+                    <div style="display:flex; gap:8px;">
+                      <input type="number" id="min-ori-input" min="0" max="500" step="1" value="15" />
+                      <button id="btn-save-min-ori" class="btn btn-primary" type="button">💾 Guardar</button>
+                    </div>
+                  </div>
+                  <p class="section-hint">Aplica únicamente desde Moderador En Pruebas hasta Moderador Experto. Quien no llegue al mínimo no podrá ascender.</p>
+                </div>
               </div>
             </div>
 
-            <div class="form-group">
-              <label>📌 Encargado de</label>
-              <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
-              <div id="picker-encargado" class="cards-picker"></div>
-            </div>
-
-            <div class="form-group">
-              <label>👑 Principal de los Encargados</label>
-              <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
-              <div id="picker-principal" class="cards-picker"></div>
-            </div>
-
-            <div class="form-group">
-              <label>⚙️ Permisos / Subrangos</label>
-              <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
-              <div id="picker-subrangos" class="cards-picker"></div>
-            </div>
-
-            <div class="form-group">
-              <label for="staff-notes">🗒️ Notas Generales</label>
-              <textarea id="staff-notes" rows="3" placeholder="Horarios, disponibilidad o notas rápidas del staff..."></textarea>
-            </div>
-
-            <button type="submit" id="btn-save-staff" class="btn btn-primary">💾 Guardar en el Censo</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- VISTA 4: GESTIÓN DE ACCESOS -->
-      <section id="view-access" class="view hidden">
-        <div class="table-card">
-          <div class="card-header">
-            <div>
-              <h3>🔐 Control de Accesos con Discord</h3>
-              <p class="muted">Aprueba a los usuarios que inicien sesión con Discord para permitirles ver o editar el censo.</p>
+            <!-- Cola de ascensos + botón único para aplicar todos -->
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <h3>📋 Cola de Ascensos (<span id="promo-queue-count">0</span>)</h3>
+                  <p class="muted">Prepara los ascensos aquí y aplícalos todos de una sola vez.</p>
+                </div>
+                <button id="btn-apply-promotions" class="btn btn-success-solid" type="button" disabled>🚀 Aplicar Ascensos</button>
+              </div>
+              <div class="card-body">
+                <div id="promo-queue-list" class="promo-queue-list"></div>
+              </div>
             </div>
           </div>
 
-          <div id="access-mode-banner" class="access-banner"></div>
-
-          <div class="table-responsive" style="margin-top:14px;">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Usuario Discord</th>
-                  <th>ID de Discord</th>
-                  <th>Permiso Actual</th>
-                  <th>Gestión de Accesos</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="users-tbody"></tbody>
-            </table>
+          <!-- Candidatos para programar ascensos -->
+          <div class="panel-card">
+            <div class="card-header">
+              <div>
+                <h3>👥 Candidatos a Ascenso</h3>
+                <p class="muted">Ajusta orientaciones manualmente, elige el rango destino y agrégalos a la cola.</p>
+              </div>
+              <div class="action-group">
+                <input type="text" id="promo-cand-search" placeholder="🔍 Buscar staff..." style="width:220px;" />
+                <select id="promo-cand-filter" style="width:230px;">
+                  <option value="todos">Todos los candidatos</option>
+                  <option value="listos">🚀 Listos (Tiempo + Orient.)</option>
+                  <option value="cumplen_ori">✓ Cumplen orientaciones</option>
+                  <option value="bloqueados">🔒 Faltan orientaciones</option>
+                  <option value="en_cola">📋 Ya en cola</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Staff &amp; Rango Actual</th>
+                    <th>Tiempo en Rango</th>
+                    <th>Orientaciones (Manual)</th>
+                    <th>Rango Destino &amp; Nota</th>
+                    <th id="th-promo-cand-action">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="promo-candidates-tbody">
+                  <tr><td colspan="5" class="empty-cell">Cargando candidatos...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+
+        <!-- VISTA 3: REPORTE DE BAJAS -->
+        <section id="view-bajas" class="view hidden">
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-label">📤 Total Bajas</span><strong id="baja-stat-total">0</strong></div>
+            <div class="stat-card"><span class="stat-label">👋 Bajas Voluntarias</span><strong id="baja-stat-vol" style="color:#60a5fa;">0</strong></div>
+            <div class="stat-card stat-baja"><span class="stat-label">🚨 Expulsiones / Falta Grave</span><strong id="baja-stat-exp">0</strong></div>
+            <div class="stat-card stat-warn"><span class="stat-label">⏳ Por Inactividad</span><strong id="baja-stat-inac">0</strong></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <div>
+                <h3>📤 Reporte Oficial de Bajas</h3>
+                <p class="muted">Registro histórico de salidas con rango al retirarse, fecha exacta, motivo detallado y responsable.</p>
+              </div>
+              <div class="action-group">
+                <input type="text" id="baja-search" placeholder="🔍 Buscar nombre, ID o motivo..." style="width:230px;" />
+                <select id="baja-filter-type" style="width:190px;"><option value="">Todos los tipos</option></select>
+                <select id="baja-filter-rank" style="width:195px;"><option value="">Todos los rangos</option></select>
+                <button id="btn-open-manual-baja" class="btn btn-primary btn-sm hidden" type="button">➕ Registrar Baja Manual</button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ex-Staff / ID Discord</th>
+                    <th>Rango al Salir</th>
+                    <th>Tipo &amp; Fecha de Baja</th>
+                    <th>Motivo Detallado</th>
+                    <th>Procesado Por</th>
+                    <th id="th-baja-actions" class="hidden">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="bajas-tbody">
+                  <tr><td colspan="6" class="empty-cell">Cargando reporte de bajas...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: REGISTRAR / EDITAR STAFF -->
+        <section id="view-form" class="view hidden">
+          <div class="panel-card">
+            <div class="card-header">
+              <h3 id="staff-form-title">➕ Registrar Nuevo Miembro del Staff</h3>
+              <button id="btn-cancel-edit" class="btn btn-sm hidden" type="button">Cancelar edición</button>
+            </div>
+
+            <div class="card-body">
+              <form id="staff-form">
+                <input type="hidden" id="staff-id" />
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="staff-name">Nombre del Staff *</label>
+                    <input type="text" id="staff-name" placeholder="Nombre IC / Discord" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="staff-discord">ID de Discord *</label>
+                    <input type="text" id="staff-discord" placeholder="Ej. 728193847261524312" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="staff-rank">Rango (Menor a Mayor) *</label>
+                    <select id="staff-rank" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="staff-status">Estado Operativo</label>
+                    <select id="staff-status"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="staff-joined">📅 Fecha de Ingreso</label>
+                    <input type="date" id="staff-joined" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="staff-rank-date">⬆️ Fecha Rango Actual</label>
+                    <input type="date" id="staff-rank-date" required />
+                  </div>
+                  <div class="form-group" id="field-staff-orientations">
+                    <label id="staff-ori-label" for="staff-orientations">🧭 Orientaciones (Mín. 15 para ascender)</label>
+                    <input type="number" id="staff-orientations" min="0" step="1" value="0" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>📌 Encargado de</label>
+                  <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
+                  <div id="picker-encargado" class="cards-picker"></div>
+                </div>
+
+                <div class="form-group">
+                  <label>👑 Principal de los Encargados</label>
+                  <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
+                  <div id="picker-principal" class="cards-picker"></div>
+                </div>
+
+                <div class="form-group">
+                  <label>⚙️ Permisos / Subrangos</label>
+                  <span class="section-hint">Opcional: selecciona una, varias o ninguna opción.</span>
+                  <div id="picker-subrangos" class="cards-picker"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="staff-notes">🗒️ Notas Generales</label>
+                  <textarea id="staff-notes" rows="3" placeholder="Horarios, disponibilidad o notas rápidas del staff..."></textarea>
+                </div>
+
+                <button type="submit" id="btn-save-staff" class="btn btn-primary">💾 Guardar en el Censo</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 5: GESTIÓN DE ACCESOS -->
+        <section id="view-access" class="view hidden">
+          <div class="panel-card">
+            <div class="card-header">
+              <div>
+                <h3>🔐 Control de Accesos con Discord</h3>
+                <p class="muted">Aprueba a los usuarios que inicien sesión con Discord para permitirles ver o editar el censo.</p>
+              </div>
+            </div>
+
+            <div id="access-mode-banner" class="access-banner"></div>
+
+            <div class="table-responsive" style="margin-top:16px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Usuario Discord</th>
+                    <th>ID de Discord</th>
+                    <th>Permiso Actual</th>
+                    <th>Gestión de Accesos</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- MODAL EXPEDIENTE, ORIENTACIONES, WARNS Y FEEDBACKS -->
@@ -331,7 +425,7 @@
 
         <div class="dossier-grid" id="modal-dossier-info"></div>
 
-        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(236,72,153,0.08); border:1px solid var(--border-strong); padding:12px 14px; border-radius:11px;">
+        <div id="modal-promote-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(236,72,153,0.08); border:1px solid var(--border-accent); padding:13px 15px; border-radius:11px;">
           <div id="modal-promote-text" style="font-size:0.86rem;"></div>
           <button id="btn-modal-promote" class="btn btn-primary btn-sm" type="button">🚀 Ascender Ahora</button>
         </div>

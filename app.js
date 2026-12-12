@@ -11,12 +11,19 @@ let onlyReadyFilter = false;
 let onlyBajaFilter = false;
 let activeModalStaffId = null;
 
+const VIEW_META = {
+  censo: { title: 'Censo General de Staff', sub: 'Jerarquía activa, orientaciones manuales, áreas, warns y estado operativo' },
+  ascensos: { title: 'Gestión de Ascensos', sub: 'Configura el mínimo de orientaciones, prepara la lista y aplica ascensos en un clic' },
+  bajas: { title: 'Reporte Oficial de Bajas', sub: 'Historial detallado de salidas con rango al retirarse, fecha, motivo y responsable' },
+  form: { title: 'Registrar / Editar Staff', sub: 'Alta y actualización de miembros en el censo administrativo' },
+  access: { title: 'Gestión de Accesos', sub: 'Aprueba usuarios de Discord y administra los permisos de acceso al panel' }
+};
+
 const authScreen = document.getElementById('auth-screen');
 const pendingScreen = document.getElementById('pending-screen');
 const appScreen = document.getElementById('app-screen');
 const toastEl = document.getElementById('toast');
 
-// Lee el token devuelto por Discord OAuth2 (?token=...) y limpia la URL
 (function handleDiscordRedirect() {
   const params = new URLSearchParams(window.location.search);
   const queryToken = (params.get('token') || '').trim();
@@ -42,7 +49,6 @@ function showAuthError(msg) {
   }
 }
 
-// RELOJES MUNDIALES EN VIVO
 function updateWorldClocks() {
   const now = new Date();
   document.querySelectorAll('[data-tz]').forEach((el) => {
@@ -107,7 +113,7 @@ function showToast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.remove('hidden');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3800);
+  window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3900);
 }
 
 async function api(url, options = {}) {
@@ -119,13 +125,12 @@ async function api(url, options = {}) {
   return data;
 }
 
-// Lógica de ascensos + requisito obligatorio de 15 orientaciones (niveles 1 al 4)
 function getPromoInfo(member) {
   const rankMeta = config.ranksMeta.find((r) => r.name === member.rank) || config.ranksMeta[0];
   const daysInRank = daysBetween(member.rank_obtained_at);
   const daysJoined = daysBetween(member.joined_at);
-  const minOri = config.minOrientations || 15;
-  const maxOriLevel = config.maxOrientationRankLevel || 4;
+  const minOri = Number(config.minOrientations ?? 15);
+  const maxOriLevel = Number(config.maxOrientationRankLevel || 4);
   const requiresOrientations = Number(rankMeta.level) <= maxOriLevel;
   const orientations = Number(member.orientations || 0);
   const oriMet = !requiresOrientations || orientations >= minOri;
@@ -144,18 +149,9 @@ function getPromoInfo(member) {
   const timeMet = daysInRank >= requiredDays;
 
   return {
-    rankMeta,
-    daysInRank,
-    daysJoined,
-    requiredDays,
+    rankMeta, daysInRank, daysJoined, requiredDays,
     remainingDays: Math.max(0, requiredDays - daysInRank),
-    pct,
-    timeMet,
-    requiresOrientations,
-    orientations,
-    minOri,
-    oriMet,
-    missingOrientations,
+    pct, timeMet, requiresOrientations, orientations, minOri, oriMet, missingOrientations,
     isReady: timeMet && oriMet,
     canPromote: oriMet,
     isMax: false
@@ -170,10 +166,23 @@ function canCurrentUserManageAccess() {
   return Boolean(currentUser && (currentUser.role === 'owner' || currentUser.can_manage_access));
 }
 
+function syncMinOrientationLabels() {
+  const minOri = Number(config?.minOrientations ?? 15);
+  const thEl = document.getElementById('censo-ori-th-label');
+  if (thEl) thEl.textContent = `Orientaciones (Mín. ${minOri})`;
+  const formLbl = document.getElementById('staff-ori-label');
+  if (formLbl) formLbl.textContent = `🧭 Orientaciones (Mín. ${minOri} para ascender)`;
+  const inp = document.getElementById('min-ori-input');
+  if (inp) inp.value = minOri;
+  const ro = document.getElementById('min-ori-readonly-msg');
+  if (ro) ro.innerHTML = `Requisito actual de <strong>Moderador En Pruebas</strong> hasta <strong>Moderador Experto</strong>: <strong>${minOri} orientaciones</strong>.`;
+}
+
 async function init() {
   try {
     config = await api('/api/config');
     populateControls();
+    syncMinOrientationLabels();
   } catch (err) {
     showAuthError(err.message);
     return;
@@ -201,11 +210,7 @@ function buildCardPicker(containerId, metaList) {
     label.style.setProperty('--chip-color', item.color);
     label.style.setProperty('--chip-border', item.border);
     label.style.setProperty('--chip-bg', item.bg);
-    label.innerHTML = `
-      <input type="checkbox" value="${escapeHtml(item.name)}" />
-      <span>${item.emoji}</span>
-      <span>${escapeHtml(item.name)}</span>
-    `;
+    label.innerHTML = `<input type="checkbox" value="${escapeHtml(item.name)}" /><span>${item.emoji}</span><span>${escapeHtml(item.name)}</span>`;
     const cb = label.querySelector('input');
     cb.addEventListener('change', () => label.classList.toggle('selected', cb.checked));
     box.appendChild(label);
@@ -274,12 +279,8 @@ function renderSessionState() {
     document.getElementById('pending-discord').textContent = currentUser.discord_id;
 
     const pAv = document.getElementById('pending-avatar');
-    if (currentUser.avatar_url) {
-      pAv.src = currentUser.avatar_url;
-      pAv.classList.remove('hidden');
-    } else {
-      pAv.classList.add('hidden');
-    }
+    if (currentUser.avatar_url) { pAv.src = currentUser.avatar_url; pAv.classList.remove('hidden'); }
+    else pAv.classList.add('hidden');
 
     if (currentUser.role === 'rechazado') {
       document.getElementById('pending-icon').textContent = '🚫';
@@ -298,12 +299,8 @@ function renderSessionState() {
 
   document.getElementById('user-name').textContent = currentUser.name;
   const uAv = document.getElementById('user-avatar');
-  if (currentUser.avatar_url) {
-    uAv.src = currentUser.avatar_url;
-    uAv.classList.remove('hidden');
-  } else {
-    uAv.classList.add('hidden');
-  }
+  if (currentUser.avatar_url) { uAv.src = currentUser.avatar_url; uAv.classList.remove('hidden'); }
+  else uAv.classList.add('hidden');
 
   let roleText = 'Lector';
   if (currentUser.role === 'owner') roleText = 'Propietario';
@@ -314,14 +311,19 @@ function renderSessionState() {
   const canEdit = canEditCenso();
   const canManageAccess = canCurrentUserManageAccess();
 
+  document.getElementById('sb-admin-label').classList.toggle('hidden', !canEdit && !canManageAccess);
   document.getElementById('nav-register').classList.toggle('hidden', !canEdit);
   document.getElementById('nav-access').classList.toggle('hidden', !canManageAccess);
   document.getElementById('btn-open-manual-baja').classList.toggle('hidden', !canEdit);
   document.getElementById('th-baja-actions').classList.toggle('hidden', !canEdit);
+  document.getElementById('min-ori-editor-row').classList.toggle('hidden', !canEdit);
+  document.getElementById('btn-apply-promotions').classList.toggle('hidden', !canEdit);
+  document.getElementById('th-promo-cand-action').classList.toggle('hidden', !canEdit);
 
   if (!canManageAccess && !document.getElementById('view-access').classList.contains('hidden')) switchView('censo');
   if (!canEdit && !document.getElementById('view-form').classList.contains('hidden')) switchView('censo');
 
+  syncMinOrientationLabels();
   loadStaff();
   loadDepartures();
   if (canManageAccess) loadUsers();
@@ -364,6 +366,10 @@ function switchView(viewName) {
   document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === viewName));
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+  const meta = VIEW_META[viewName] || VIEW_META.censo;
+  document.getElementById('topbar-title').textContent = meta.title;
+  document.getElementById('topbar-sub').textContent = meta.sub;
 }
 
 document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -374,7 +380,7 @@ document.querySelectorAll('.nav-btn').forEach((btn) => {
 });
 
 // ========================
-// CENSO GENERAL
+// CENSO GENERAL (6 COLUMNAS ESPACIOSAS + ORIENTACIONES MANUALES)
 // ========================
 
 async function loadStaff() {
@@ -382,6 +388,7 @@ async function loadStaff() {
     staffList = await api('/api/staff');
     renderStats();
     renderStaffTable();
+    renderPromotionsView();
     if (activeModalStaffId) refreshActiveModal();
   } catch (err) {
     showToast(err.message);
@@ -390,11 +397,15 @@ async function loadStaff() {
 
 function renderStats() {
   const maxW = config.maxWarns || 3;
+  const queuedCount = staffList.filter((s) => s.promo_queued).length;
+  const badge = document.getElementById('ascensos-badge');
+  badge.textContent = queuedCount;
+  badge.classList.toggle('hidden', queuedCount === 0);
+
   document.getElementById('stat-total').textContent = staffList.length;
   document.getElementById('stat-operativo').textContent = staffList.filter((s) => s.status === 'Operativo').length;
   document.getElementById('stat-ready').textContent = staffList.filter((s) => getPromoInfo(s).isReady).length;
   document.getElementById('stat-ausencia').textContent = staffList.filter((s) => s.status === 'Ausencia').length;
-  document.getElementById('stat-bajo').textContent = staffList.filter((s) => s.status === 'Bajo Rendimiento').length;
   document.getElementById('stat-baja').textContent = staffList.filter((s) => (s.warn_count || 0) >= maxW).length;
 }
 
@@ -446,8 +457,8 @@ function renderStaffTable() {
   const canEdit = canEditCenso();
   const maxW = config.maxWarns || 3;
 
-  if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No hay miembros que coincidan con los filtros o búsqueda.</td></tr>';
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No hay miembros que coincidan con los filtros o búsqueda.</td></tr>';
     return;
   }
 
@@ -459,96 +470,94 @@ function renderStaffTable() {
     const warnClass = warns >= maxW ? 'warn-3' : warns === 2 ? 'warn-2' : warns === 1 ? 'warn-1' : 'warn-0';
     const warnIcon = warns >= maxW ? '🚨' : warns > 0 ? '⚠️' : '✅';
 
-    // Progreso de ascenso + bloqueo explícito por orientaciones
     let promoHtml = '';
     if (promo.isMax) {
       promoHtml = `<div class="promo-box"><div class="promo-text"><span>En rango: ${formatDuration(promo.daysInRank)}</span><span>👑 Máximo</span></div></div>`;
     } else {
-      let statusBadge = '';
-      if (promo.isReady) {
-        statusBadge = `<span class="promo-pill ready">🚀 Listo para ${escapeHtml(promo.rankMeta.nextRank)}</span>`;
+      let badgeHtml = '';
+      if (s.promo_queued) {
+        badgeHtml = `<span class="promo-pill queued">📋 En cola → ${escapeHtml(s.promo_target_rank || promo.rankMeta.nextRank)}</span>`;
+      } else if (promo.isReady) {
+        badgeHtml = `<span class="promo-pill ready">🚀 Listo para ${escapeHtml(promo.rankMeta.nextRank)}</span>`;
       } else if (promo.timeMet && !promo.oriMet) {
-        statusBadge = `<span class="promo-pill blocked">🔒 No puede ascender: faltan ${promo.missingOrientations} orient. (${promo.orientations}/${promo.minOri})</span>`;
+        badgeHtml = `<span class="promo-pill blocked">🔒 Faltan ${promo.missingOrientations} orient. (${promo.orientations}/${promo.minOri})</span>`;
       } else if (!promo.oriMet) {
-        statusBadge = `<div style="font-size:0.73rem; color:var(--muted); margin-top:4px;">Faltan ${promo.remainingDays}d · <span style="color:#fcd34d;">Faltan ${promo.missingOrientations} orient.</span></div>`;
+        badgeHtml = `<div style="font-size:0.74rem; color:var(--muted); margin-top:5px;">Faltan ${promo.remainingDays}d · <span style="color:#fcd34d;">Faltan ${promo.missingOrientations} orient.</span></div>`;
       } else {
-        statusBadge = `<div style="font-size:0.73rem; color:var(--muted); margin-top:4px;">Faltan ${promo.remainingDays}d (${promo.rankMeta.weeksToPromote} sem)</div>`;
+        badgeHtml = `<div style="font-size:0.74rem; color:var(--muted); margin-top:5px;">Faltan ${promo.remainingDays}d (${promo.rankMeta.weeksToPromote} sem)</div>`;
       }
 
       const barClass = promo.isReady ? 'ready' : (promo.timeMet && !promo.oriMet) ? 'warn' : '';
       promoHtml = `
         <div class="promo-box">
-          <div class="promo-text">
-            <span>Desde ${formatDateShort(s.rank_obtained_at)}</span>
-            <strong>${promo.daysInRank}/${promo.requiredDays}d</strong>
-          </div>
+          <div class="promo-text"><span>Desde ${formatDateShort(s.rank_obtained_at)}</span><strong>${promo.daysInRank}/${promo.requiredDays}d</strong></div>
           <div class="progress-track"><div class="progress-fill ${barClass}" style="width:${promo.pct}%"></div></div>
-          ${statusBadge}
+          ${badgeHtml}
         </div>
       `;
     }
 
-    // Columna dedicada de Orientaciones (solo Moderador En Pruebas a Moderador Experto)
+    // Orientaciones manuales directas (solo Moderador En Pruebas a Moderador Experto)
     let oriHtml = '<span class="muted">No aplica (Admin+)</span>';
     if (promo.requiresOrientations) {
-      const oriPct = Math.min(100, Math.round((promo.orientations / promo.minOri) * 100));
-      const oriControls = canEdit
-        ? `<div class="ori-controls">
-             <button class="btn btn-xs" type="button" title="Restar 1 orientación" onclick="adjustOrientations(${s.id}, -1)">−</button>
-             <button class="btn btn-xs btn-pink-soft" type="button" title="Sumar 1 orientación" onclick="adjustOrientations(${s.id}, 1)">＋</button>
-           </div>`
-        : '';
+      const oriPct = promo.minOri > 0 ? Math.min(100, Math.round((promo.orientations / promo.minOri) * 100)) : 100;
+      const inputId = `ori-censo-${s.id}`;
       oriHtml = `
         <div class="ori-box">
-          <div class="ori-top">
-            <span class="ori-count ${promo.oriMet ? 'ok' : 'pending'}">🧭 ${promo.orientations} / ${promo.minOri}</span>
-            ${oriControls}
-          </div>
+          ${canEdit
+            ? `<div class="ori-manual-row">
+                 <input type="number" id="${inputId}" class="ori-input" min="0" step="1" value="${promo.orientations}" onkeydown="if(event.key==='Enter'){saveManualOrientations(${s.id},'${inputId}');}" />
+                 <span class="ori-goal">/ ${promo.minOri}</span>
+                 <button class="btn btn-xs btn-pink-soft" type="button" title="Guardar orientaciones" onclick="saveManualOrientations(${s.id}, '${inputId}')">💾</button>
+               </div>`
+            : `<strong style="color:${promo.oriMet ? '#34d399' : '#fcd34d'};">🧭 ${promo.orientations} / ${promo.minOri}</strong>`}
           <div class="progress-track"><div class="progress-fill ${promo.oriMet ? 'ready' : 'warn'}" style="width:${oriPct}%"></div></div>
-          <div style="font-size:0.72rem; color:${promo.oriMet ? '#6ee7b7' : '#fcd34d'};">
-            ${promo.oriMet ? '✓ Requisito cumplido' : `Faltan ${promo.missingOrientations} para ascender`}
-          </div>
+          <span class="ori-status ${promo.oriMet ? 'ok' : 'pending'}">
+            ${promo.oriMet ? '✓ Requisito cumplido' : `🔒 Faltan ${promo.missingOrientations} para ascender`}
+          </span>
         </div>
       `;
     }
 
-    const areasParts = [];
-    if (s.principal_de.length > 0) {
-      areasParts.push(`<div class="area-block"><span class="mini-label">👑 Principal</span><div class="chip-list">${s.principal_de.map((p) => renderColoredChip(p, config.principalMeta)).join('')}</div></div>`);
-    }
-    if (s.encargado_de.length > 0) {
-      areasParts.push(`<div class="area-block"><span class="mini-label">📌 Encargado</span><div class="chip-list">${s.encargado_de.map((e) => renderColoredChip(e, config.encargadoMeta)).join('')}</div></div>`);
-    }
-    const areasHtml = areasParts.length ? areasParts.join('') : '<span class="muted">Sin área</span>';
-    const subHtml = s.subrangos.length ? `<div class="chip-list">${s.subrangos.map((sr) => renderColoredChip(sr, config.subrangosMeta)).join('')}</div>` : '<span class="muted">Ninguno</span>';
+    // Áreas y Subrangos agrupados limpiamente
+    const blocks = [];
+    if (s.principal_de.length) blocks.push(`<div class="area-block"><span class="mini-label">👑 Principal</span><div class="chip-list">${s.principal_de.map((p) => renderColoredChip(p, config.principalMeta)).join('')}</div></div>`);
+    if (s.encargado_de.length) blocks.push(`<div class="area-block"><span class="mini-label">📌 Encargado</span><div class="chip-list">${s.encargado_de.map((e) => renderColoredChip(e, config.encargadoMeta)).join('')}</div></div>`);
+    if (s.subrangos.length) blocks.push(`<div class="area-block"><span class="mini-label">⚙️ Subrangos</span><div class="chip-list">${s.subrangos.map((sr) => renderColoredChip(sr, config.subrangosMeta)).join('')}</div></div>`);
+    const areasSubHtml = blocks.length ? blocks.join('') : '<span class="muted">Sin áreas ni subrangos</span>';
 
-    const warnHtml = `
-      <div class="warn-stack">
-        <span class="warn-pill ${warnClass}" title="Ver o registrar Warns" onclick="openDossier(${s.id}, 'Warn')">${warnIcon} ${warns} / ${maxW}</span>
-        ${isBaja ? '<span class="baja-mini-tag">3er Aviso · Baja</span>' : ''}
-      </div>
-    `;
-
-    const statusHtml = canEdit
+    // Estado + Warns combinados
+    const statusControl = canEdit
       ? `<select class="status-select" style="color:${statusMeta.color}; border-color:${statusMeta.border}; background:${statusMeta.bg};" onchange="changeStaffStatus(${s.id}, this.value)">
-           ${config.statusMeta.map((st) => `<option value="${st.name}" style="background:#101016; color:#fff;" ${st.name === s.status ? 'selected' : ''}>${st.emoji} ${st.name}</option>`).join('')}
+           ${config.statusMeta.map((st) => `<option value="${st.name}" style="background:#12131b; color:#fff;" ${st.name === s.status ? 'selected' : ''}>${st.emoji} ${st.name}</option>`).join('')}
          </select>`
       : `<span class="tag-chip" style="--c-color:${statusMeta.color}; --c-border:${statusMeta.border}; --c-bg:${statusMeta.bg};">${statusMeta.emoji} ${escapeHtml(statusMeta.name)}</span>`;
 
-    const promoteBtn = canEdit && !promo.isMax
-      ? promo.isReady
-        ? `<button class="btn btn-success btn-sm" title="Ascender a ${escapeHtml(promo.rankMeta.nextRank)}" onclick="promoteStaff(${s.id})">⬆️</button>`
-        : !promo.oriMet
-          ? `<button class="btn btn-sm" disabled title="No puede ascender: faltan ${promo.missingOrientations} orientaciones (${promo.orientations}/${promo.minOri})">🔒</button>`
-          : ''
+    const statusWarnHtml = `
+      <div class="status-warn-col">
+        ${statusControl}
+        <div class="warn-inline-row">
+          <span class="warn-pill ${warnClass}" title="Ver o poner Warn" onclick="openDossier(${s.id}, 'Warn')">${warnIcon} Warns: ${warns}/${maxW}</span>
+          ${isBaja ? '<span class="baja-mini-tag">Baja</span>' : ''}
+        </div>
+      </div>
+    `;
+
+    // Acciones
+    const queueBtn = canEdit && !promo.isMax
+      ? s.promo_queued
+        ? `<button class="btn btn-pink-soft btn-sm" title="Ver en cola de Ascensos" onclick="switchView('ascensos')">📋</button>`
+        : promo.oriMet
+          ? `<button class="btn btn-success btn-sm" title="Agregar a la cola de Ascensos" onclick="quickQueuePromotion(${s.id})">🚀</button>`
+          : `<button class="btn btn-sm" disabled title="No puede ascender: faltan ${promo.missingOrientations} orientaciones">🔒</button>`
       : '';
 
     const editIcons = canEdit
       ? `<div class="action-group">
            <button class="btn btn-warning btn-sm" title="Poner Warn" onclick="openDossier(${s.id}, 'Warn')">⚠️</button>
-           ${promoteBtn}
+           ${queueBtn}
            <button class="btn btn-sm" title="Editar" onclick="editStaff(${s.id})">✏️</button>
-           <button class="btn btn-danger btn-sm" title="Dar de baja y registrar motivo" onclick="openBajaModal(${s.id})">📤</button>
+           <button class="btn btn-danger btn-sm" title="Dar de baja con motivo" onclick="openBajaModal(${s.id})">📤</button>
          </div>`
       : '';
 
@@ -556,15 +565,13 @@ function renderStaffTable() {
       <tr class="${isBaja ? 'row-baja' : ''}">
         <td>
           <div class="staff-name-link" onclick="openDossier(${s.id})">${escapeHtml(s.name)}</div>
-          <span class="discord-copy" title="Clic para copiar ID" onclick="copyText('${escapeHtml(s.discord_id)}')">${escapeHtml(s.discord_id)}</span>
-          <div class="join-meta">📅 ${formatDateShort(s.joined_at)} · ⏱️ ${formatDuration(promo.daysJoined)}</div>
+          <span class="discord-copy" title="Copiar ID" onclick="copyText('${escapeHtml(s.discord_id)}')">${escapeHtml(s.discord_id)}</span>
+          <div class="join-meta">📅 Ingreso: ${formatDateShort(s.joined_at)} · ${formatDuration(promo.daysJoined)}</div>
         </td>
         <td>${renderRankBadge(s.rank)}${promoHtml}</td>
         <td>${oriHtml}</td>
-        <td>${areasHtml}</td>
-        <td>${subHtml}</td>
-        <td style="text-align:center;">${warnHtml}</td>
-        <td>${statusHtml}</td>
+        <td>${areasSubHtml}</td>
+        <td>${statusWarnHtml}</td>
         <td>
           <div class="actions-stack">
             <button class="btn btn-pink-soft btn-sm" onclick="openDossier(${s.id})">💬 Expediente (${s.feedback_count})</button>
@@ -578,9 +585,12 @@ function renderStaffTable() {
 
 window.copyText = (text) => { navigator.clipboard.writeText(text); showToast(`ID copiado: ${text}`); };
 
-window.adjustOrientations = async (id, delta) => {
+window.saveManualOrientations = async (id, inputId) => {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const val = Math.max(0, Math.floor(Number(inp.value || 0)));
   try {
-    const res = await api(`/api/staff/${id}/orientations`, { method: 'PATCH', body: JSON.stringify({ delta }) });
+    const res = await api(`/api/staff/${id}/orientations`, { method: 'PATCH', body: JSON.stringify({ orientations: val }) });
     showToast(`🧭 ${res.message}`);
   } catch (err) {
     showToast(err.message);
@@ -597,15 +607,217 @@ window.changeStaffStatus = async (id, status) => {
   }
 };
 
+// ========================
+// APARTADO: GESTIÓN DE ASCENSOS + MÍNIMO CONFIGURABLE + APLICAR CON UN BOTÓN
+// ========================
+
+document.getElementById('btn-save-min-ori').addEventListener('click', async () => {
+  const val = Math.floor(Number(document.getElementById('min-ori-input').value));
+  if (isNaN(val) || val < 0) return showToast('Ingresa un número válido (0 o mayor).');
+  try {
+    const res = await api('/api/settings/orientations', { method: 'PUT', body: JSON.stringify({ min_orientations: val }) });
+    config.minOrientations = res.minOrientations;
+    syncMinOrientationLabels();
+    renderStats();
+    renderStaffTable();
+    renderPromotionsView();
+    if (activeModalStaffId) refreshActiveModal();
+    showToast(`✅ ${res.message}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+function renderPromotionsView() {
+  const canEdit = canEditCenso();
+  const queued = staffList.filter((s) => s.promo_queued);
+  const candidates = staffList.filter((s) => Number(s.rank_level) < 7);
+  const readyCount = candidates.filter((s) => getPromoInfo(s).isReady).length;
+  const blockedCount = candidates.filter((s) => !getPromoInfo(s).oriMet).length;
+
+  document.getElementById('promo-stat-queued').textContent = queued.length;
+  document.getElementById('promo-stat-ready').textContent = readyCount;
+  document.getElementById('promo-stat-blocked').textContent = blockedCount;
+  document.getElementById('promo-queue-count').textContent = queued.length;
+
+  const applyBtn = document.getElementById('btn-apply-promotions');
+  const validQueuedCount = queued.filter((s) => getPromoInfo(s).oriMet).length;
+  applyBtn.disabled = validQueuedCount === 0;
+  applyBtn.textContent = validQueuedCount > 0 ? `🚀 Aplicar ${validQueuedCount} Ascenso(s)` : '🚀 Aplicar Ascensos';
+
+  // Cola de ascensos programados
+  const queueBox = document.getElementById('promo-queue-list');
+  if (!queued.length) {
+    queueBox.innerHTML = '<div class="muted text-center" style="padding:26px;">No hay ascensos programados todavía. Agrega candidatos en la tabla de abajo y luego pulsa <strong>Aplicar Ascensos</strong>.</div>';
+  } else {
+    queueBox.innerHTML = queued.map((s) => {
+      const promo = getPromoInfo(s);
+      const targetName = s.promo_target_rank || promo.rankMeta.nextRank;
+      const blockedWarn = !promo.oriMet
+        ? `<div class="promo-pill blocked" style="margin-top:6px;">⚠️ Bloqueado: ahora requiere ${promo.minOri} orientaciones (tiene ${promo.orientations})</div>`
+        : '';
+      return `
+        <div class="promo-queue-item">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.96rem; color:#fff;">${escapeHtml(s.name)}</strong>
+              ${renderRankBadge(s.rank)}
+              <span class="promo-arrow">→</span>
+              ${renderRankBadge(targetName)}
+            </div>
+            <div class="join-meta" style="margin-top:6px;">
+              ${promo.requiresOrientations ? `🧭 Orientaciones: ${promo.orientations}/${promo.minOri} · ` : ''}
+              ⏱️ En rango: ${formatDuration(promo.daysInRank)}
+              ${s.promo_note ? ` · 📝 ${escapeHtml(s.promo_note)}` : ''}
+            </div>
+            ${blockedWarn}
+          </div>
+          ${canEdit ? `<button class="btn btn-danger btn-sm" type="button" onclick="removeQueuedPromotion(${s.id})">✕ Quitar</button>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Tabla de candidatos
+  const q = normalizeSearch(document.getElementById('promo-cand-search').value.trim());
+  const fMode = document.getElementById('promo-cand-filter').value;
+
+  const filtered = candidates.filter((s) => {
+    const promo = getPromoInfo(s);
+    if (q && !normalizeSearch(`${s.name} ${s.discord_id} ${s.rank}`).includes(q)) return false;
+    if (fMode === 'listos' && !promo.isReady) return false;
+    if (fMode === 'cumplen_ori' && !promo.oriMet) return false;
+    if (fMode === 'bloqueados' && promo.oriMet) return false;
+    if (fMode === 'en_cola' && !s.promo_queued) return false;
+    return true;
+  }).sort((a, b) => a.rank_level - b.rank_level || a.name.localeCompare(b.name));
+
+  const tbody = document.getElementById('promo-candidates-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="${canEdit ? 5 : 4}" class="empty-cell">No hay candidatos en esta categoría.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((s) => {
+    const promo = getPromoInfo(s);
+    const higherRanks = config.ranksMeta.filter((r) => r.level > s.rank_level);
+    const selectedTarget = s.promo_target_rank && higherRanks.some((r) => r.name === s.promo_target_rank)
+      ? s.promo_target_rank
+      : (promo.rankMeta.nextRank || higherRanks[0]?.name || '');
+
+    const oriInputId = `ori-promo-${s.id}`;
+    const oriCell = promo.requiresOrientations
+      ? `<div class="ori-box">
+           ${canEdit
+             ? `<div class="ori-manual-row">
+                  <input type="number" id="${oriInputId}" class="ori-input" min="0" step="1" value="${promo.orientations}" onkeydown="if(event.key==='Enter'){saveManualOrientations(${s.id},'${oriInputId}');}" />
+                  <span class="ori-goal">/ ${promo.minOri}</span>
+                  <button class="btn btn-xs btn-pink-soft" type="button" onclick="saveManualOrientations(${s.id}, '${oriInputId}')">💾</button>
+                </div>`
+             : `<strong>${promo.orientations} / ${promo.minOri}</strong>`}
+           <span class="ori-status ${promo.oriMet ? 'ok' : 'pending'}">${promo.oriMet ? '✓ Cumple mínimo' : `🔒 Faltan ${promo.missingOrientations}`}</span>
+         </div>`
+      : '<span class="muted">No requiere (Admin+)</span>';
+
+    const targetCell = canEdit
+      ? `<div style="display:flex; flex-direction:column; gap:6px; min-width:210px;">
+           <select id="promo-target-${s.id}">
+             ${higherRanks.map((r) => `<option value="${escapeHtml(r.name)}" ${r.name === selectedTarget ? 'selected' : ''}>${r.emoji} ${escapeHtml(r.name)}</option>`).join('')}
+           </select>
+           <input type="text" id="promo-note-${s.id}" value="${escapeHtml(s.promo_note || '')}" placeholder="Nota de ascenso (opcional)" style="padding:6px 10px; font-size:0.8rem;" />
+         </div>`
+      : renderRankBadge(selectedTarget);
+
+    let actionCell = '';
+    if (canEdit) {
+      if (!promo.oriMet) {
+        actionCell = `<td><button class="btn btn-sm" disabled>🔒 Faltan ${promo.missingOrientations} orient.</button></td>`;
+      } else if (s.promo_queued) {
+        actionCell = `<td><div class="action-group"><button class="btn btn-pink-soft btn-sm" type="button" onclick="queuePromotionFromRow(${s.id})">💾 Actualizar</button><button class="btn btn-danger btn-sm" type="button" onclick="removeQueuedPromotion(${s.id})">✕</button></div></td>`;
+      } else {
+        actionCell = `<td><button class="btn btn-success btn-sm" type="button" onclick="queuePromotionFromRow(${s.id})">➕ Poner en Ascensos</button></td>`;
+      }
+    }
+
+    return `
+      <tr>
+        <td>
+          <strong class="staff-name-link" onclick="openDossier(${s.id})">${escapeHtml(s.name)}</strong>
+          <div class="join-meta">${renderRankBadge(s.rank)}</div>
+        </td>
+        <td>
+          <strong>${promo.daysInRank} / ${promo.requiredDays} días</strong>
+          <div class="join-meta">${promo.timeMet ? '<span style="color:#34d399;">✓ Tiempo cumplido</span>' : `Faltan ${promo.remainingDays} días`}</div>
+        </td>
+        <td>${oriCell}</td>
+        <td>${targetCell}</td>
+        ${actionCell}
+      </tr>
+    `;
+  }).join('');
+}
+
+document.getElementById('promo-cand-search').addEventListener('input', renderPromotionsView);
+document.getElementById('promo-cand-filter').addEventListener('change', renderPromotionsView);
+
+window.quickQueuePromotion = async (staffId) => {
+  const member = staffList.find((s) => s.id === staffId);
+  if (!member) return;
+  const promo = getPromoInfo(member);
+  if (!promo.oriMet) return showToast(`🔒 Faltan ${promo.missingOrientations} orientaciones para poder ascender.`);
+  try {
+    const res = await api(`/api/staff/${staffId}/queue-promotion`, {
+      method: 'POST',
+      body: JSON.stringify({ target_rank: promo.rankMeta.nextRank, note: '' })
+    });
+    showToast(`📋 ${res.message}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+};
+
+window.queuePromotionFromRow = async (staffId) => {
+  const targetRank = document.getElementById(`promo-target-${staffId}`)?.value || '';
+  const note = document.getElementById(`promo-note-${staffId}`)?.value.trim() || '';
+  try {
+    const res = await api(`/api/staff/${staffId}/queue-promotion`, {
+      method: 'POST',
+      body: JSON.stringify({ target_rank: targetRank, note })
+    });
+    showToast(`📋 ${res.message}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+};
+
+window.removeQueuedPromotion = async (staffId) => {
+  try {
+    const res = await api(`/api/staff/${staffId}/queue-promotion`, { method: 'DELETE' });
+    showToast(res.message);
+  } catch (err) {
+    showToast(err.message);
+  }
+};
+
+document.getElementById('btn-apply-promotions').addEventListener('click', async () => {
+  const validCount = staffList.filter((s) => s.promo_queued && getPromoInfo(s).oriMet).length;
+  if (validCount === 0) return showToast('No hay ascensos válidos en la lista.');
+  if (!confirm(`¿Aplicar ahora ${validCount} ascenso(s) programados? Se actualizará su rango, fecha de rango a hoy y se registrará en su expediente.`)) return;
+  try {
+    const res = await api('/api/promotions/apply', { method: 'POST' });
+    showToast(`🚀 ${res.message}`);
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
 window.promoteStaff = async (id) => {
   const member = staffList.find((s) => s.id === id);
   if (!member) return;
   const promo = getPromoInfo(member);
   if (promo.isMax) return;
-  if (!promo.oriMet) {
-    return showToast(`🔒 No puede ascender: tiene ${promo.orientations}/${promo.minOri} orientaciones (le faltan ${promo.missingOrientations}).`);
-  }
-  if (!confirm(`¿Ascender a ${member.name} al rango ${promo.rankMeta.nextRank}? Se reiniciará su fecha de rango y contador de orientaciones.`)) return;
+  if (!promo.oriMet) return showToast(`🔒 No puede ascender: tiene ${promo.orientations}/${promo.minOri} orientaciones (le faltan ${promo.missingOrientations}).`);
+  if (!confirm(`¿Ascender a ${member.name} al rango ${promo.rankMeta.nextRank}?`)) return;
   try {
     const res = await api(`/api/staff/${id}/promote`, { method: 'POST' });
     showToast(`🚀 ${res.message}`);
@@ -614,14 +826,16 @@ window.promoteStaff = async (id) => {
   }
 };
 
+// ========================
 // FORMULARIO REGISTRAR / EDITAR STAFF
+// ========================
+
 function syncOrientationFieldVisibility() {
   const rankName = document.getElementById('staff-rank').value;
   const meta = config?.ranksMeta.find((r) => r.name === rankName);
   const needsOri = meta ? Number(meta.level) <= (config.maxOrientationRankLevel || 4) : true;
   document.getElementById('field-staff-orientations').classList.toggle('hidden', !needsOri);
 }
-
 document.getElementById('staff-rank').addEventListener('change', syncOrientationFieldVisibility);
 
 window.editStaff = (id) => {
@@ -725,7 +939,7 @@ document.getElementById('btn-sort').addEventListener('click', (e) => {
 });
 
 // ========================
-// REPORTE DE BAJAS (HISTORIAL COMPLETO)
+// REPORTE DE BAJAS
 // ========================
 
 async function loadDepartures() {
@@ -806,7 +1020,6 @@ function renderDeparturesTable() {
 ['baja-search', 'baja-filter-type', 'baja-filter-rank']
   .forEach((id) => document.getElementById(id).addEventListener('input', renderDeparturesTable));
 
-// Modal Dar de Baja (desde Staff activo)
 window.openBajaModal = (staffId) => {
   const member = staffList.find((s) => s.id === staffId);
   if (!member) return;
@@ -815,9 +1028,7 @@ window.openBajaModal = (staffId) => {
   document.getElementById('baja-form').reset();
   document.getElementById('baja-staff-id').value = member.id;
   document.getElementById('baja-modal-title').textContent = `📤 Registrar Baja · ${member.name}`;
-  document.getElementById('baja-staff-summary').innerHTML = `
-    Se retirará a <strong>${escapeHtml(member.name)}</strong> (${escapeHtml(member.rank)}) del Censo Activo y se guardará en el <strong>Reporte de Bajas</strong>.
-  `;
+  document.getElementById('baja-staff-summary').innerHTML = `Se retirará a <strong>${escapeHtml(member.name)}</strong> (${escapeHtml(member.rank)}) del Censo Activo y se guardará en el <strong>Reporte de Bajas</strong>.`;
   document.getElementById('baja-date').value = todayLocalISO();
   document.getElementById('baja-type').value = (member.warn_count || 0) >= (config.maxWarns || 3) ? 'Expulsión (3 Warns)' : 'Baja Voluntaria';
   document.getElementById('baja-modal').classList.remove('hidden');
@@ -849,7 +1060,6 @@ document.getElementById('baja-form').addEventListener('submit', async (e) => {
   }
 });
 
-// Modal Baja Manual
 document.getElementById('btn-open-manual-baja').addEventListener('click', () => {
   document.getElementById('manual-baja-form').reset();
   document.getElementById('mb-date').value = todayLocalISO();
@@ -885,16 +1095,12 @@ document.getElementById('manual-baja-form').addEventListener('submit', async (e)
 
 window.deleteDeparture = async (id) => {
   if (!confirm('¿Eliminar este registro del historial de bajas?')) return;
-  try {
-    await api(`/api/departures/${id}`, { method: 'DELETE' });
-    showToast('Registro de baja eliminado.');
-  } catch (err) {
-    showToast(err.message);
-  }
+  try { await api(`/api/departures/${id}`, { method: 'DELETE' }); showToast('Registro de baja eliminado.'); }
+  catch (err) { showToast(err.message); }
 };
 
 // ========================
-// MODAL EXPEDIENTE, ORIENTACIONES, WARNS Y FEEDBACKS
+// MODAL EXPEDIENTE, ORIENTACIONES MANUALES, WARNS Y FEEDBACKS
 // ========================
 
 window.openDossier = async (staffId, preselectType = null) => {
@@ -934,13 +1140,17 @@ function refreshActiveModal() {
       : '';
   } else bajaBanner.classList.add('hidden');
 
+  const modalOriId = `ori-modal-${member.id}`;
   const oriBoxHtml = promo.requiresOrientations
     ? `<div class="dossier-box" style="${!promo.oriMet ? 'border-color:rgba(245,158,11,0.45);' : 'border-color:rgba(16,185,129,0.4);'}">
          <small>🧭 Orientaciones (Mín. ${promo.minOri})</small>
-         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-           <strong style="color:${promo.oriMet ? '#6ee7b7' : '#fcd34d'};">${promo.orientations} / ${promo.minOri}</strong>
-           ${canEdit ? `<div class="ori-controls"><button class="btn btn-xs" onclick="adjustOrientations(${member.id}, -1)">−</button><button class="btn btn-xs btn-pink-soft" onclick="adjustOrientations(${member.id}, 1)">＋</button></div>` : ''}
-         </div>
+         ${canEdit
+           ? `<div class="ori-manual-row" style="margin:4px 0;">
+                <input type="number" id="${modalOriId}" class="ori-input" min="0" step="1" value="${promo.orientations}" onkeydown="if(event.key==='Enter'){saveManualOrientations(${member.id},'${modalOriId}');}" />
+                <span class="ori-goal">/ ${promo.minOri}</span>
+                <button class="btn btn-xs btn-pink-soft" type="button" onclick="saveManualOrientations(${member.id}, '${modalOriId}')">💾</button>
+              </div>`
+           : `<strong style="color:${promo.oriMet ? '#6ee7b7' : '#fcd34d'};">${promo.orientations} / ${promo.minOri}</strong>`}
          <div class="muted">${promo.oriMet ? '✅ Cumplidas' : `🔒 Faltan ${promo.missingOrientations}`}</div>
        </div>`
     : `<div class="dossier-box"><small>🧭 Orientaciones</small><strong>No aplica</strong><div class="muted">Rango administrativo</div></div>`;
@@ -970,24 +1180,17 @@ function refreshActiveModal() {
     promoteBar.classList.remove('hidden');
     promoteBtn.disabled = !promo.oriMet;
     if (!promo.oriMet) {
-      document.getElementById('modal-promote-text').innerHTML =
-        `<strong>🔒 No puede ascender a ${escapeHtml(promo.rankMeta.nextRank)}:</strong> tiene <strong>${promo.orientations}/${promo.minOri} orientaciones</strong> (le faltan ${promo.missingOrientations}).`;
+      document.getElementById('modal-promote-text').innerHTML = `<strong>🔒 No puede ascender a ${escapeHtml(promo.rankMeta.nextRank)}:</strong> tiene <strong>${promo.orientations}/${promo.minOri} orientaciones</strong> (le faltan ${promo.missingOrientations}).`;
     } else if (promo.isReady) {
-      document.getElementById('modal-promote-text').innerHTML =
-        `<strong>🚀 ¡Listo para ascender!</strong> Cumplió tiempo y requisitos para subir a <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong>.`;
+      document.getElementById('modal-promote-text').innerHTML = `<strong>🚀 ¡Listo para ascender!</strong> Cumplió tiempo y orientaciones para subir a <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong>.`;
     } else {
-      document.getElementById('modal-promote-text').innerHTML =
-        `Siguiente rango: <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong> (faltan ${promo.remainingDays} días; orientaciones cumplidas).`;
+      document.getElementById('modal-promote-text').innerHTML = `Siguiente rango: <strong>${escapeHtml(promo.rankMeta.nextRank)}</strong> (faltan ${promo.remainingDays} días; orientaciones cumplidas).`;
     }
-  } else {
-    promoteBar.classList.add('hidden');
-  }
+  } else promoteBar.classList.add('hidden');
 
   const notesBox = document.getElementById('modal-notes-box');
-  if (member.notes) {
-    notesBox.classList.remove('hidden');
-    document.getElementById('modal-notes-text').textContent = member.notes;
-  } else notesBox.classList.add('hidden');
+  if (member.notes) { notesBox.classList.remove('hidden'); document.getElementById('modal-notes-text').textContent = member.notes; }
+  else notesBox.classList.add('hidden');
 
   document.getElementById('feedback-form-wrapper').classList.toggle('hidden', !canEdit);
 }
@@ -1064,12 +1267,8 @@ document.getElementById('feedback-form').addEventListener('submit', async (e) =>
 
 window.deleteFeedback = async (feedbackId) => {
   if (!confirm('¿Eliminar este registro del expediente?')) return;
-  try {
-    await api(`/api/feedbacks/${feedbackId}`, { method: 'DELETE' });
-    showToast('Registro eliminado.');
-  } catch (err) {
-    showToast(err.message);
-  }
+  try { await api(`/api/feedbacks/${feedbackId}`, { method: 'DELETE' }); showToast('Registro eliminado.'); }
+  catch (err) { showToast(err.message); }
 };
 
 function closeModal() { activeModalStaffId = null; document.getElementById('dossier-modal').classList.add('hidden'); }
@@ -1171,6 +1370,18 @@ window.deleteUser = async (id) => {
 };
 
 // TIEMPO REAL
+socket.on('settings:updated', ({ minOrientations }) => {
+  if (config && typeof minOrientations === 'number') {
+    config.minOrientations = minOrientations;
+    syncMinOrientationLabels();
+    if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) {
+      renderStats();
+      renderStaffTable();
+      renderPromotionsView();
+      if (activeModalStaffId) refreshActiveModal();
+    }
+  }
+});
 socket.on('staff:updated', () => { if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) loadStaff(); });
 socket.on('departures:updated', () => { if (currentUser && ['owner', 'admin', 'lector'].includes(currentUser.role)) loadDepartures(); });
 socket.on('feedback:updated', ({ staffId }) => { if (activeModalStaffId === staffId) loadFeedbacks(staffId); });
